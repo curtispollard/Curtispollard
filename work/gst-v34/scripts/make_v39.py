@@ -32,6 +32,10 @@ for r in range(5, 505):
     for c in 'JKLPR':
         se[f'{c}{r}'] = wrap(se[f'{c}{r}'].value, ce, '""')
     se[f'M{r}'] = wrap(se[f'M{r}'].value, ce, MSG)
+# column totals in row 3 leave out rows with an error value (instead of showing the error)
+assert si['E3'].value == '=SUM(E5:E504)' and se['E3'].value == '=SUM(E5:E504)'
+si['E3'] = '=SUMIF(J5:J504,"<>Error value*",E5:E504)'
+se['E3'] = '=SUMIF(M5:M504,"<>Error value*",E5:E504)'
 
 # ---- E14: new Checks row. Row 28 (blank half of the A27:G28 note) becomes the Checks header, row 29 the new check.
 sb.unmerge_cells('A27:G28'); sb.merge_cells('A27:G27'); sb.row_dimensions[27].height = 58
@@ -39,12 +43,12 @@ for c in 'ABCDEFG':
     clone_style(sb[f'{c}28'], sb[f'{c}29']); sb[f'{c}28'].value = sb[f'{c}29'].value
     clone_style(sb[f'{c}29'], sb[f'{c}30']); sb[f'{c}29'].value = None
 sb.row_dimensions[28].height = sb.row_dimensions[29].height
-sb['A29'] = 'Cells showing an error value (#N/A, #VALUE!…) in Income, Expenses or Lodged on / Paid on: retype them (those rows are left out of the BAS)'
+sb['A29'] = 'Cells showing an error value (#N/A, #VALUE!…) in Income, Expenses or Lodged on / Paid on: retype them'
 sb['B29'] = ('=SUMPRODUCT(--ISERROR(Income!$A$5:$F$504))+SUMPRODUCT(--ISERROR(Income!$K$5:$L$504))'
              '+SUMPRODUCT(--ISERROR(Expenses!$A$5:$I$504))+SUMPRODUCT(--ISERROR(Expenses!$N$5:$O$504))'
              '+SUMPRODUCT(--ISERROR(Expenses!$Q$5:$Q$504))+SUMPRODUCT(--ISERROR(Expenses!$S$5:$S$504))'
              '+SUMPRODUCT(--ISERROR($B$17:$E$18))')
-sb['A29'].alignment = Alignment(wrap_text=True, vertical='center'); sb.row_dimensions[29].height = 30
+sb['A29'].alignment = Alignment(wrap_text=True, vertical='center'); sb.row_dimensions[29].height = 44
 REG_OK = 'IF(ISERROR(GST_REG),1,IF(OR(GST_REG="Yes",GST_REG="No"),0,1))'
 sb['B33'] = rep(sb['B33'].value, '=SUM(B30:B32)+B35+B37+IF(OR(GST_REG="Yes",GST_REG="No"),0,1)',
                 '=SUM(B29:B32)+B35+B37+' + REG_OK, 1, 'B33')
@@ -133,8 +137,8 @@ hist = [
     ('3.9', 'Expense categories are a fixed list (the checks and the car limit use the exact names); the Settings tab is protected, with your input cells left open.', D2),
 ] + hist_old
 tests = tests_old[:-1] + [
-    ('E14 1–25', 'An error value in each of the 8 Income and 13 Expenses input columns, in Lodged on and Paid on, plus Athena\'s two repros: each row flagged and left out of G1, 1A and 1B; error cells counted in Checks; no error reaches the BAS Summary or the cover.', 'PASS'),
-    ('R 1–12', 'Cover card: lodged with GST to pay and not paid; refund quarter lodged; lodged early; due date passed wording and amber style; settings protected with inputs open; no "rename" or "OVERDUE" wording left; lower-case list values give identical results to the dropdown values (600-row check).', 'PASS'),
+    ('E14 1–26', 'An error value in each of the 8 Income and 13 Expenses input columns, in Lodged on and Paid on, plus Athena\'s two repros: each row flagged and left out of G1, 1A and 1B; error cells counted in Checks; no error reaches the BAS Summary or the cover.', 'PASS'),
+    ('R 1–15', 'Cover card: lodged with GST to pay and not paid; refund quarter lodged; lodged early; due date passed wording and amber style; settings protected with inputs open; no wording inviting category changes and no "overdue" status left; lower-case list values give identical results to the dropdown values (600-row check).', 'PASS'),
     tests_old[-1],
 ]
 r = 29
