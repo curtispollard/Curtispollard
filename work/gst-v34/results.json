@@ -1,0 +1,511 @@
+[
+ [
+  1,
+  "GST basics",
+  "Taxable sale $1,100",
+  true,
+  [
+   "A_registered_cash!Income!G5=100",
+   "A_registered_cash!Income!H5=1000",
+   "A_registered_cash!Income!I5='Q1'"
+  ]
+ ],
+ [
+  2,
+  "GST-free",
+  "GST-free sale $550",
+  true,
+  [
+   "A_registered_cash!Income!G6=0",
+   "A_registered_cash!Income!I6='Q1'",
+   "A_registered_cash!BAS Summary!B9=2750"
+  ]
+ ],
+ [
+  3,
+  "GST-free",
+  "Export $2,200",
+  true,
+  [
+   "A_registered_cash!Income!G7=0",
+   "A_registered_cash!Income!I7='Q1'"
+  ]
+ ],
+ [
+  4,
+  "Input-taxed",
+  "Residential rent $1,500",
+  true,
+  [
+   "A_registered_cash!Income!G8=0",
+   "A_registered_cash!BAS Summary!B10=1500"
+  ]
+ ],
+ [
+  5,
+  "Not a sale",
+  "Owner transfer $5,000",
+  true,
+  [
+   "A_registered_cash!Income!G9=0",
+   "A_registered_cash!BAS Summary!B8=5350"
+  ]
+ ],
+ [
+  6,
+  "Input-taxed purchase",
+  "Bank fee $10",
+  true,
+  [
+   "A_registered_cash!Expenses!J9=0"
+  ]
+ ],
+ [
+  7,
+  "Unregistered supplier",
+  "Mulch $300",
+  true,
+  [
+   "A_registered_cash!Expenses!J10=0"
+  ]
+ ],
+ [
+  8,
+  "Mixed supply",
+  "$330 taxable + $70 GST-free",
+  true,
+  [
+   "A_registered_cash!Income!G10=30",
+   "A_registered_cash!Income!G11=0"
+  ]
+ ],
+ [
+  9,
+  "Whole-invoice rounding",
+  "$30.15 invoice total",
+  true,
+  [
+   "A_registered_cash!Income!G12=2.74"
+  ]
+ ],
+ [
+  10,
+  "Rounding",
+  "$0.06 and $12.34",
+  true,
+  [
+   "A_registered_cash!Income!G13=0.01",
+   "A_registered_cash!Income!G14=1.12"
+  ]
+ ],
+ [
+  11,
+  "Mixed purchase",
+  "Insurance $1,139.05, Q=$95",
+  true,
+  [
+   "A_registered_cash!Expenses!J12=95"
+  ]
+ ],
+ [
+  12,
+  "Fuzz",
+  "600 random rows (audit seed): rows + G1/1A/1B/G10/G11 x 4 quarters + whole dollars",
+  true,
+  [
+   "row mismatches 0",
+   "total mismatches []"
+  ]
+ ],
+ [
+  13,
+  "Cash basis",
+  "Invoiced 28 Sep, paid 6 Oct",
+  true,
+  [
+   "A_registered_cash!Income!I15='Q2'",
+   "A_registered_cash!Income!G15=40"
+  ]
+ ],
+ [
+  14,
+  "Accrual basis",
+  "Invoice 28 Sep",
+  true,
+  [
+   "D_accrual!Income!I5='Q1'",
+   "D_accrual!Income!G5=40"
+  ]
+ ],
+ [
+  15,
+  "Part payments",
+  "$1,650 Dec; $3,300 Jan",
+  true,
+  [
+   "A_registered_cash!Income!I17='Q2'",
+   "A_registered_cash!Income!G17=150",
+   "A_registered_cash!Income!I18='Q3'",
+   "A_registered_cash!Income!G18=300"
+  ]
+ ],
+ [
+  16,
+  "Late tax invoice",
+  "Q1 purchase $440, invoice 5 Nov",
+  true,
+  [
+   "A_registered_cash!Expenses!P16='Q2'",
+   "A_registered_cash!Expenses!J16=40"
+  ]
+ ],
+ [
+  17,
+  "Tax invoice rule",
+  "Fuel $110 80% no invoice",
+  true,
+  [
+   "A_registered_cash!Expenses!J8=8",
+   "A_registered_cash!Expenses!M8='Need tax invoice (over $82.50)'"
+  ]
+ ],
+ [
+  18,
+  "Tax invoice rule",
+  "$82.50 no invoice",
+  true,
+  [
+   "A_registered_cash!Expenses!J21=7.5",
+   "A_registered_cash!Expenses!M21='OK'"
+  ]
+ ],
+ [
+  19,
+  "Tax invoice rule",
+  "$82.51 no invoice",
+  true,
+  [
+   "A_registered_cash!Expenses!M22='Need tax invoice (over $82.50)'"
+  ]
+ ],
+ [
+  20,
+  "Private use",
+  "Fuel 98.45@80%; phone 65@70%",
+  true,
+  [
+   "A_registered_cash!Expenses!J6=7.16",
+   "A_registered_cash!Expenses!K6=71.6",
+   "A_registered_cash!Expenses!J7=4.14",
+   "A_registered_cash!Expenses!K7=41.36"
+  ]
+ ],
+ [
+  21,
+  "Bad input",
+  "Business use 150%; 0%",
+  true,
+  [
+   "A_registered_cash!Expenses!J18=None",
+   "A_registered_cash!Expenses!M18='Business use must be 0% to 100%'",
+   "A_registered_cash!Expenses!J19=0"
+  ]
+ ],
+ [
+  22,
+  "Bad input",
+  "Invoice GST $15 on $110",
+  true,
+  [
+   "A_registered_cash!Expenses!M20='Invoice GST is more than 1/11 of the amount'",
+   "A_registered_cash!BAS Summary!B34=30.5"
+  ]
+ ],
+ [
+  23,
+  "Car limit",
+  "Car $77,000 100%, no Q",
+  true,
+  [
+   "A_registered_cash!Expenses!J14=6353",
+   "A_registered_cash!Expenses!M14='OK: car limit applied'"
+  ]
+ ],
+ [
+  24,
+  "Car limit (E1)",
+  "Car $91,242.80 50%, Q $8,075.91; also 100%",
+  true,
+  [
+   "A_registered_cash!Expenses!J15=3176.5",
+   "A_registered_cash!Expenses!M15='OK: car limit applied'",
+   "C_car100!Expenses!J5=6353",
+   "C_car100!Expenses!M5='OK: car limit applied'"
+  ]
+ ],
+ [
+  25,
+  "G10 (E2)",
+  "Car $77,000 100%",
+  true,
+  [
+   "A_registered_cash!BAS Summary!C15=69883",
+   "A_registered_cash!Expenses!R14=69883"
+  ]
+ ],
+ [
+  26,
+  "G10 (E2)",
+  "Car $91,242.80 50%",
+  true,
+  [
+   "A_registered_cash!BAS Summary!D15=34941.5",
+   "A_registered_cash!Expenses!R15=34941.5",
+   "C_car100!BAS Summary!D15=69883"
+  ]
+ ],
+ [
+  27,
+  "G10",
+  "Capital tool $5,500",
+  true,
+  [
+   "A_registered_cash!BAS Summary!B15=5500"
+  ]
+ ],
+ [
+  28,
+  "G11",
+  "Q1 non-capital purchases",
+  true,
+  [
+   "A_registered_cash!BAS Summary!B16=3466.55"
+  ]
+ ],
+ [
+  29,
+  "Q1 BAS",
+  "All Q1 rows",
+  true,
+  [
+   "A_registered_cash!BAS Summary!B8=5350",
+   "A_registered_cash!BAS Summary!B11=100",
+   "A_registered_cash!BAS Summary!B12=716.3",
+   "A_registered_cash!BAS Summary!B39=5350",
+   "A_registered_cash!BAS Summary!B40=100",
+   "A_registered_cash!BAS Summary!B41=716"
+  ]
+ ],
+ [
+  30,
+  "Q2 BAS (E3)",
+  "Refund -$220 of a Q1 sale",
+  true,
+  [
+   "A_registered_cash!BAS Summary!C8=2532.55",
+   "A_registered_cash!BAS Summary!C11=223.87",
+   "A_registered_cash!BAS Summary!C12=6413",
+   "A_registered_cash!BAS Summary!C13=-6189.13"
+  ]
+ ],
+ [
+  31,
+  "Q3 BAS (E1+E3)",
+  "Credit note -$110 + car",
+  true,
+  [
+   "A_registered_cash!BAS Summary!D11=310",
+   "A_registered_cash!BAS Summary!D12=3184",
+   "A_registered_cash!BAS Summary!D13=-2874"
+  ]
+ ],
+ [
+  32,
+  "Q4 BAS (E3)",
+  "Q4 sales 3,630, -$3,300 refund of Q3 sale",
+  true,
+  [
+   "A_registered_cash!BAS Summary!E8=3630",
+   "A_registered_cash!BAS Summary!E11=330",
+   "A_registered_cash!BAS Summary!E12=330",
+   "A_registered_cash!BAS Summary!E13=0"
+  ]
+ ],
+ [
+  33,
+  "Whole dollars",
+  "Q2 2,532.55/223.87/6,413.00; -150.40",
+  true,
+  [
+   "A_registered_cash!BAS Summary!C39=2532",
+   "A_registered_cash!BAS Summary!C40=223",
+   "A_registered_cash!BAS Summary!C41=6413",
+   "N_negative!BAS Summary!B8=-150.4",
+   "N_negative!BAS Summary!B39=-150"
+  ]
+ ],
+ [
+  34,
+  "Year-end",
+  "30 Jun 2027 23:30; 1 Jul 2027; 30 Jun 2026",
+  true,
+  [
+   "A_registered_cash!Income!I19='Q4'",
+   "A_registered_cash!Income!J20='Date outside FY'",
+   "A_registered_cash!Income!J21='Date outside FY'",
+   "A_registered_cash!Expenses!L23='Q4'",
+   "A_registered_cash!Expenses!M24='Date outside FY'"
+  ]
+ ],
+ [
+  35,
+  "Blank / bad rows",
+  "Blank, no date, text amount, no treatment",
+  true,
+  [
+   "A_registered_cash!Income!J25=None",
+   "A_registered_cash!Income!J22='Add a date'",
+   "A_registered_cash!Income!J23='Amount is not a number'",
+   "A_registered_cash!Income!J24='Pick GST treatment'",
+   "A_registered_cash!BAS Summary!B33=10"
+  ]
+ ],
+ [
+  36,
+  "Due dates",
+  "Q1 to Q4",
+  true,
+  [
+   "A_registered_cash!BAS Summary!B7=datetime.datetime(2026, 10, 28, 0, 0)",
+   "A_registered_cash!BAS Summary!C7=datetime.datetime(2027, 3, 1, 0, 0)",
+   "A_registered_cash!BAS Summary!D7=datetime.datetime(2027, 4, 28, 0, 0)",
+   "A_registered_cash!BAS Summary!E7=datetime.datetime(2027, 7, 28, 0, 0)"
+  ]
+ ],
+ [
+  37,
+  "Online concession",
+  "Self-lodger online dates",
+  true,
+  [
+   "A_registered_cash!Settings!F16=datetime.datetime(2026, 11, 11, 0, 0)",
+   "A_registered_cash!Settings!F17='No extra time (already extended)'",
+   "A_registered_cash!Settings!F18=datetime.datetime(2027, 5, 12, 0, 0)",
+   "A_registered_cash!Settings!F19=datetime.datetime(2027, 8, 11, 0, 0)"
+  ]
+ ],
+ [
+  38,
+  "Status",
+  "As at 1 Dec 2026",
+  true,
+  [
+   "A_registered_cash!BAS Summary!B19='OVERDUE'",
+   "A_registered_cash!BAS Summary!C19='Upcoming'"
+  ]
+ ],
+ [
+  39,
+  "PAYG (out of scope)",
+  "Disclosed, not calculated",
+  true,
+  [
+   "A_registered_cash!BAS Summary!C22='The GST part of your BAS only. PAYG instalments or withholding are extra.'",
+   "A_registered_cash!Start Here!B43=\"PAYG instalments (T7/5A or T1/T2/T11) \u00b7 PAYG withholding (W1, W2, W4), including no-ABN 47% withholding \u00b7 fringe benefits tax \u00b7 fuel tax credits \u00b7 wine equalisation and luxury car tax \u00b7 GST instalments or annual GST returns \u00b7 monthly reporters \u00b7 companies, partnerships and trusts \u00b7 the car limit beyond the simple cap \u00b7 entertainment and other special credit rules \u00b7 margin scheme, property and imports \u00b7 your income tax return. Your activity statement can include amounts this tracker doesn't show.\""
+  ]
+ ],
+ [
+  40,
+  "Not registered",
+  "Taxable sales; $1,210 purchase no invoice",
+  true,
+  [
+   "B1_unreg_under!Income!G5=0",
+   "B1_unreg_under!Income!H5=6000",
+   "B1_unreg_under!Expenses!J5=0",
+   "B1_unreg_under!Expenses!M5='OK'",
+   "B1_unreg_under!BAS Summary!B19='Not GST-registered: no GST to report'"
+  ]
+ ],
+ [
+  41,
+  "$75k test",
+  "Current 74,999.99",
+  true,
+  [
+   "B1_unreg_under!BAS Summary!B25=74999.99",
+   "B1_unreg_under!BAS Summary!D25='Over 80% of $75,000'"
+  ]
+ ],
+ [
+  42,
+  "$75k test",
+  "+$0.01 = 75,000.00",
+  true,
+  [
+   "B2_unreg_at75k!BAS Summary!B25=75000",
+   "B2_unreg_at75k!BAS Summary!D25='At or over $75,000: see the registration rule below (GST Act s23-5, s25-1)'"
+  ]
+ ],
+ [
+  43,
+  "$75k test",
+  "Projected 80,000",
+  true,
+  [
+   "B3_unreg_projected!BAS Summary!D25='At or over $75,000: see the registration rule below (GST Act s23-5, s25-1)'"
+  ]
+ ],
+ [
+  44,
+  "Not registered (E4)",
+  "Enter on BAS rows 39-41",
+  true,
+  [
+   "B1_unreg_under!BAS Summary!B39='n/a'",
+   "B1_unreg_under!BAS Summary!C39='n/a'",
+   "B1_unreg_under!BAS Summary!D39='n/a'",
+   "B1_unreg_under!BAS Summary!E39='n/a'",
+   "B1_unreg_under!BAS Summary!B40='n/a'",
+   "B1_unreg_under!BAS Summary!C40='n/a'",
+   "B1_unreg_under!BAS Summary!D40='n/a'",
+   "B1_unreg_under!BAS Summary!E40='n/a'",
+   "B1_unreg_under!BAS Summary!B41='n/a'",
+   "B1_unreg_under!BAS Summary!C41='n/a'",
+   "B1_unreg_under!BAS Summary!D41='n/a'",
+   "B1_unreg_under!BAS Summary!E41='n/a'",
+   "B1_unreg_under!BAS Summary!A38='Not registered: no BAS GST labels to report. Watch the $75,000 test above'"
+  ]
+ ],
+ [
+  45,
+  "Turnover (registered)",
+  "Scenario A window",
+  true,
+  [
+   "A_registered_cash!BAS Summary!B25=5858.68"
+  ]
+ ],
+ [
+  46,
+  "Keep aside",
+  "Accrual owes 40; A all refunds",
+  true,
+  [
+   "D_accrual!BAS Summary!B22=40",
+   "A_registered_cash!BAS Summary!B22=0"
+  ]
+ ],
+ [
+  47,
+  "Example tab",
+  "Saltbush Q2",
+  true,
+  [
+   "A_registered_cash!Example!B29=7645",
+   "A_registered_cash!Example!B30=695",
+   "A_registered_cash!Example!B31=721.3",
+   "A_registered_cash!Example!B32=-26.3"
+  ]
+ ]
+]

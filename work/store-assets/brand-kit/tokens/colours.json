@@ -1,0 +1,196 @@
+{
+  "colours": {
+    "ink": {
+      "name": "Eucalypt Ink",
+      "hex": "#183A2F",
+      "rgb": [
+        24,
+        58,
+        47
+      ],
+      "use": "Primary. Mark tile, headings, header bands."
+    },
+    "gold": {
+      "name": "Wattle Gold",
+      "hex": "#E1A32A",
+      "rgb": [
+        225,
+        163,
+        42
+      ],
+      "use": "Accent. Double rule, ADMIN CO. on dark, highlights. Not for small text on light."
+    },
+    "paper": {
+      "name": "Ledger Paper",
+      "hex": "#F6F1E7",
+      "rgb": [
+        246,
+        241,
+        231
+      ],
+      "use": "Default light background."
+    },
+    "sand": {
+      "name": "Sand",
+      "hex": "#E9E1D0",
+      "rgb": [
+        233,
+        225,
+        208
+      ],
+      "use": "Panels, table banding, input cells."
+    },
+    "sage": {
+      "name": "Gum Sage",
+      "hex": "#4F6B5F",
+      "rgb": [
+        79,
+        107,
+        95
+      ],
+      "use": "Secondary text, captions, borders."
+    },
+    "gold_deep": {
+      "name": "Wattle Deep",
+      "hex": "#8A5B0C",
+      "rgb": [
+        138,
+        91,
+        12
+      ],
+      "use": "Gold for text and links on light backgrounds (passes AA)."
+    },
+    "white": {
+      "name": "White",
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "use": "Cards and sheet cells."
+    }
+  },
+  "contrast_wcag21": [
+    {
+      "fg": "ink",
+      "bg": "paper",
+      "fg_hex": "#183A2F",
+      "bg_hex": "#F6F1E7",
+      "ratio": 11.07,
+      "normal_text_AA": true,
+      "large_text_AA": true,
+      "ui_graphics_AA": true
+    },
+    {
+      "fg": "ink",
+      "bg": "white",
+      "fg_hex": "#183A2F",
+      "bg_hex": "#FFFFFF",
+      "ratio": 12.46,
+      "normal_text_AA": true,
+      "large_text_AA": true,
+      "ui_graphics_AA": true
+    },
+    {
+      "fg": "ink",
+      "bg": "sand",
+      "fg_hex": "#183A2F",
+      "bg_hex": "#E9E1D0",
+      "ratio": 9.58,
+      "normal_text_AA": true,
+      "large_text_AA": true,
+      "ui_graphics_AA": true
+    },
+    {
+      "fg": "paper",
+      "bg": "ink",
+      "fg_hex": "#F6F1E7",
+      "bg_hex": "#183A2F",
+      "ratio": 11.07,
+      "normal_text_AA": true,
+      "large_text_AA": true,
+      "ui_graphics_AA": true
+    },
+    {
+      "fg": "gold",
+      "bg": "ink",
+      "fg_hex": "#E1A32A",
+      "bg_hex": "#183A2F",
+      "ratio": 5.62,
+      "normal_text_AA": true,
+      "large_text_AA": true,
+      "ui_graphics_AA": true
+    },
+    {
+      "fg": "ink",
+      "bg": "gold",
+      "fg_hex": "#183A2F",
+      "bg_hex": "#E1A32A",
+      "ratio": 5.62,
+      "normal_text_AA": true,
+      "large_text_AA": true,
+      "ui_graphics_AA": true
+    },
+    {
+      "fg": "sage",
+      "bg": "paper",
+      "fg_hex": "#4F6B5F",
+      "bg_hex": "#F6F1E7",
+      "ratio": 5.18,
+      "normal_text_AA": true,
+      "large_text_AA": true,
+      "ui_graphics_AA": true
+    },
+    {
+      "fg": "sage",
+      "bg": "white",
+      "fg_hex": "#4F6B5F",
+      "bg_hex": "#FFFFFF",
+      "ratio": 5.83,
+      "normal_text_AA": true,
+      "large_text_AA": true,
+      "ui_graphics_AA": true
+    },
+    {
+      "fg": "gold_deep",
+      "bg": "paper",
+      "fg_hex": "#8A5B0C",
+      "bg_hex": "#F6F1E7",
+      "ratio": 5.21,
+      "normal_text_AA": true,
+      "large_text_AA": true,
+      "ui_graphics_AA": true
+    },
+    {
+      "fg": "gold_deep",
+      "bg": "white",
+      "fg_hex": "#8A5B0C",
+      "bg_hex": "#FFFFFF",
+      "ratio": 5.86,
+      "normal_text_AA": true,
+      "large_text_AA": true,
+      "ui_graphics_AA": true
+    },
+    {
+      "fg": "gold",
+      "bg": "paper",
+      "fg_hex": "#E1A32A",
+      "bg_hex": "#F6F1E7",
+      "ratio": 1.97,
+      "normal_text_AA": false,
+      "large_text_AA": false,
+      "ui_graphics_AA": false
+    },
+    {
+      "fg": "gold",
+      "bg": "white",
+      "fg_hex": "#E1A32A",
+      "bg_hex": "#FFFFFF",
+      "ratio": 2.22,
+      "normal_text_AA": false,
+      "large_text_AA": false,
+      "ui_graphics_AA": false
+    }
+  ]
+}

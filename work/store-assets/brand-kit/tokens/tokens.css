@@ -1,0 +1,11 @@
+:root{
+  --fg-ink: #183A2F; /* Eucalypt Ink rgb(24, 58, 47) */
+  --fg-gold: #E1A32A; /* Wattle Gold rgb(225, 163, 42) */
+  --fg-paper: #F6F1E7; /* Ledger Paper rgb(246, 241, 231) */
+  --fg-sand: #E9E1D0; /* Sand rgb(233, 225, 208) */
+  --fg-sage: #4F6B5F; /* Gum Sage rgb(79, 107, 95) */
+  --fg-gold-deep: #8A5B0C; /* Wattle Deep rgb(138, 91, 12) */
+  --fg-white: #FFFFFF; /* White rgb(255, 255, 255) */
+  --fg-font-display: 'Fraunces', Georgia, serif;
+  --fg-font-body: 'Manrope', 'Segoe UI', Arial, sans-serif;
+}

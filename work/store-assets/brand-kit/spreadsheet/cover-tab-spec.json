@@ -1,0 +1,148 @@
+{
+  "applies_to": "Sole-Trader GST & BAS Tracker FY2026-27 (and every Fair Go Admin Co. workbook)",
+  "fonts": {
+    "title": {
+      "family": "Fraunces",
+      "weight": "SemiBold (600)",
+      "excel_fallback": "Georgia",
+      "google_sheets": "Fraunces (Font menu > More fonts)"
+    },
+    "body": {
+      "family": "Manrope",
+      "weight": "Regular 400 / Bold 700",
+      "excel_fallback": "Arial",
+      "google_sheets": "Manrope (Font menu > More fonts)"
+    },
+    "note": "Customers may not have Fraunces/Manrope installed in Excel. The logo is an image, so it always renders exactly; text falls back cleanly to Georgia/Arial. Never use Comic, Calibri Light or decorative fonts."
+  },
+  "colours": {
+    "ink": "#183A2F",
+    "gold": "#E1A32A",
+    "paper": "#F6F1E7",
+    "sand": "#E9E1D0",
+    "sage": "#4F6B5F",
+    "gold_deep": "#8A5B0C",
+    "white": "#FFFFFF"
+  },
+  "cover_tab": {
+    "tab": {
+      "name": "Cover",
+      "position": 1,
+      "tab_colour": "#183A2F",
+      "gridlines": false,
+      "zoom": 100,
+      "freeze": null
+    },
+    "columns": {
+      "A": 3,
+      "B:E": 16,
+      "F:G": 19,
+      "H": 3,
+      "unit": "Excel character widths"
+    },
+    "sheet_background": "#F6F1E7 (fill A1:H40)",
+    "header_band": {
+      "range": "B2:G9",
+      "fill": "#183A2F",
+      "row_heights_pt": {
+        "2": 10,
+        "3": 50,
+        "4": 12,
+        "5": 34,
+        "6": 34,
+        "7": 18,
+        "8": 10,
+        "9": 18
+      },
+      "logo": {
+        "file": "logo/png/fgac-lockup-horizontal-reverse-512.png",
+        "anchor": "B3",
+        "height_px": 64,
+        "note": "Reverse lockup, transparent PNG, never stretched."
+      },
+      "title": {
+        "cell": "B5 (merge B5:G6)",
+        "text": "Sole-Trader GST & BAS Tracker",
+        "font": "Fraunces 26 pt, SemiBold",
+        "colour": "#F6F1E7",
+        "align": "left, vertical bottom"
+      },
+      "subtitle": {
+        "cell": "B7 (merge B7:G7)",
+        "text": "FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v3.3",
+        "font": "Manrope 10 pt",
+        "colour": "#F6F1E7"
+      },
+      "double_rule": {
+        "cells": "B8:C8",
+        "border": "bottom, style DOUBLE",
+        "colour": "#E1A32A",
+        "note": "The accountant's double rule: always two lines, always gold on the cover band, never wider than the title."
+      }
+    },
+    "start_here": {
+      "range": "B11:E15",
+      "label": {
+        "cell": "B11",
+        "text": "START HERE",
+        "font": "Manrope 9 pt Bold, letter-spaced caps",
+        "colour": "#8A5B0C"
+      },
+      "items": {
+        "font": "Manrope 11 pt",
+        "colour": "#183A2F",
+        "checkbox": "Use real checkboxes (Insert > Checkbox) or a ☐ glyph"
+      }
+    },
+    "next_due_card": {
+      "range": "F11:G13",
+      "fill": "#E9E1D0",
+      "label": "NEXT DUE (Manrope 9 pt Bold, #8A5B0C)",
+      "value": "Fraunces 15 pt SemiBold, ink; formula-driven from the BAS quarters tab"
+    },
+    "disclaimer": {
+      "cell": "B17 (merge B17:G18)",
+      "text": "A record-keeping and calculation tool for your own use. We are not a registered tax or BAS agent.",
+      "font": "Manrope 9 pt",
+      "colour": "#4F6B5F"
+    }
+  },
+  "data_tabs": {
+    "tab_colour": "#4F6B5F",
+    "table_header_row": {
+      "fill": "#183A2F",
+      "font": "Manrope 10 pt Bold",
+      "colour": "#F6F1E7",
+      "height_pt": 22,
+      "freeze_below": true
+    },
+    "banding": [
+      "#FFFFFF",
+      "#F6F1E7"
+    ],
+    "input_cells": {
+      "fill": "#E9E1D0",
+      "font_colour": "#183A2F",
+      "note": "Only cells the user types in are Sand; formula cells stay white/paper and are locked."
+    },
+    "totals_row": {
+      "font": "Manrope 10 pt Bold",
+      "border": "top THIN #183A2F; bottom DOUBLE #183A2F",
+      "note": "Double rule under every total that balances, the brand motif in working form."
+    },
+    "borders": "Horizontal hairlines #E9E1D0 only; no vertical gridlines.",
+    "number_formats": {
+      "currency": "$#,##0.00;-$#,##0.00",
+      "date": "d mmm yyyy",
+      "percent": "0.0%"
+    },
+    "links": "#8A5B0C, underlined"
+  },
+  "accessibility": "Ink on Paper 11.1:1, Paper on Ink 11.1:1, Wattle Deep on Paper 5.2:1, Gum Sage on Paper 5.2:1 (all WCAG AA). Wattle Gold is decorative only on light fills (1.97:1): never use it for text there.",
+  "dont": [
+    "No gradients, shadows or WordArt",
+    "No gold text on paper/white",
+    "Don't stretch the logo image",
+    "Don't add a third rule or change the rule to single"
+  ]
+}

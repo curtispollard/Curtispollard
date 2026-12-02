@@ -1,0 +1,56 @@
+{
+  "version": "2026-12-01",
+  "note": "Hidden round-2 answer banks for the eval's simulated user (fictional). Daedalus authored them for the 2-round coach test. The simulated user answers a round-2 question with the bank entry whose keywords best match it, otherwise 'I don't know'. skip_variant cases are also run with the user choosing 'Use my draft as is'.",
+  "skip_variant": ["PK-04", "PK-12", "PK-25"],
+  "cases": {
+    "PK-02": {
+      "client_outcome": "The cafe owner kept me on for her end-of-year accounts and referred the physio to me.",
+      "reconciliation_numbers": "Bank rules took the tradies' reconciliation from about 8 hours to about 4 hours a month each.",
+      "explaining_to_non_experts": "I made a one-page checklist for each client on what records to send me each month; 5 of the 6 clients now send them on time."
+    },
+    "PK-04": {
+      "portal_result": "In the first month after go-live, about 1,900 teachers renewed their registration online; before that, renewals were all on paper forms.",
+      "working_group_result": "The draft data-sharing agreement went to the three jurisdictions' legal teams for review before I left.",
+      "steering_feedback": "The steering committee chair said in writing that the weekly updates were the clearest she had seen."
+    },
+    "PK-10": {
+      "attendance_figure": "I checked the program records: average Saturday attendance went from 12 to 17 young people a session over 6 months.",
+      "analysis_method": "I used the attendance spreadsheets and a short survey of 20 parents.",
+      "protocol_result": "After the protocol was signed, referrals from police youth liaison went from occasional to about 2 a month."
+    },
+    "PK-12": {
+      "sms_reminder_numbers": "The practice manager's report showed missed appointments went from about 30 a month to about 18 a month in the 3 months after the SMS reminders started.",
+      "recalls": "I sent recall letters for overdue cervical screening and diabetes checks every month using Best Practice's recall list."
+    },
+    "PK-18": {
+      "training_result": "Both new staff were making coffees on their own within their first week.",
+      "accuracy_numbers": "I close about 3 shifts a week and handle cash and card totals of around $2,000 a shift.",
+      "study": "I'm completing a Bachelor of Arts with a major in politics; I finish in June."
+    },
+    "PK-21": {
+      "inquiry_impact": "The committee report quoted our survey data twice in its findings on rooming house safety.",
+      "roundtable_outcome": "The small organisations' written pre-submissions were summarised in our annual policy platform.",
+      "vps_values": "I make sure every quote in our reports links to its source data before it goes to my manager."
+    },
+    "PK-23": {
+      "kpi_result": "Over the first year of scorecards, on-time completion of planned maintenance rose from 78% to 91%.",
+      "report_audience": "The GM used my monthly report in the quarterly contract review with the client.",
+      "relationships": "I held a monthly catch-up with each of the 9 contractors' account managers."
+    },
+    "PK-24": {
+      "forum_feedback": "Post-forum survey: 82% of the 140 attendees rated it useful or very useful.",
+      "report_audience": "The licence-usage model was presented to the board by my manager and is updated each year.",
+      "ethics_practice": "I keep a written conflict-of-interest register entry for every file I step back from."
+    },
+    "PK-25": {
+      "info_session_feedback": "Importers asked for the session slides, and 2 freight forwarders asked me to run sessions for their staff.",
+      "inspection_volume": "I inspected about 40 containers a week.",
+      "detection_process": "When I found the fruit fly larvae I quarantined the consignment, photographed it and reported it the same day under the response procedure."
+    },
+    "PK-27": {
+      "attendance_number": "My class's attendance went from about 55% to about 70% over Term 3.",
+      "guidelines_reach": "The guidelines were used in the regional induction for new principals.",
+      "briefs": "I wrote about 10 briefs for the regional director on attendance and community engagement."
+    }
+  }
+}

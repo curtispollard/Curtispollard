@@ -1,0 +1,177 @@
+{
+  "version": "2026-12-01",
+  "source_page": "https://app.notion.com/p/429a7b7971918188a399f28c00eec40c",
+  "options": {
+    "nsw-targeted-question": {
+      "label": "NSW · Targeted question",
+      "format": "Word limit set per role, often 250–300 words per question. Cover letter usually 1–2 pages.",
+      "look_for": [
+        "A direct answer to the question asked, within the word limit.",
+        "Evidence of the focus capabilities in the role description, at the level of the role.",
+        "Clear, concise writing. Answers may also be assessed against \"Communicates effectively\"."
+      ],
+      "mistake": "Going over the word limit, or reusing a generic answer that doesn't address the question.",
+      "sources": [
+        "https://www.vep.veterans.nsw.gov.au/jobseekers/your-application/responding-to-targeted-questions/",
+        "https://iworkfor.nsw.gov.au/content/writing-your-application",
+        "https://www.health.nsw.gov.au/careers/guide/nswhealth/Pages/apply-for-position.aspx",
+        "https://www.nsw.gov.au/nsw-government/public-sector-capability-framework"
+      ],
+      "unverified": "The revised NSW Capability Framework's structure and level names are UNVERIFIED, so the card refers to 'focus capabilities in the role description' rather than naming capabilities or levels.",
+      "footer": "Always follow the job ad: its limits and criteria come first."
+    },
+    "aps-selection-criterion": {
+      "label": "APS · Selection criterion",
+      "format": "Length set in each agency's ad. Check the limit for each criterion.",
+      "look_for": [
+        "Examples that show the behaviours expected at the APS level advertised (ILS level profiles).",
+        "Work pitched at the classification, as described in the APS Work Level Standards.",
+        "Your own experience. APSC principles say applications must reflect it."
+      ],
+      "mistake": "Pitching examples below the level advertised. The ILS sets different behaviours for each level.",
+      "sources": [
+        "https://www.apsc.gov.au/working-aps/aps-employees-and-managers/classifications/integrated-leadership-system-ils",
+        "https://www.apsc.gov.au/sites/default/files/2026-04/Principles%20for%20candidate%20use%20of%20AI%20in%20recruitment_accessible.pdf",
+        "https://www.dewr.gov.au/about-department/work-us/guidelines-candidate-use-al-recruitment-processes"
+      ],
+      "unverified": "A 250–300 word default per criterion is UNVERIFIED as a standard, so no number is stated on the card.",
+      "footer": "Always follow the job ad: its limits and criteria come first."
+    },
+    "aps-pitch": {
+      "label": "APS · Pitch",
+      "format": "One statement against the role, commonly up to 750–1,000 words or 1–2 pages as set in the ad.",
+      "look_for": [
+        "How your experience fits the duties and requirements in the ad.",
+        "Work pitched at the classification, as described in the APS Work Level Standards.",
+        "Behaviours expected at that level in the ILS profile."
+      ],
+      "mistake": "Submitting AI-drafted text that doesn't reflect your own experience. You may be asked to disclose AI use.",
+      "sources": [
+        "https://www.agriculture.gov.au/sites/default/files/documents/how-to-develop-your-pitch.pdf",
+        "https://www.apsc.gov.au/working-aps/aps-employees-and-managers/classifications/integrated-leadership-system-ils",
+        "https://www.apsc.gov.au/sites/default/files/2026-04/Principles%20for%20candidate%20use%20of%20AI%20in%20recruitment_accessible.pdf",
+        "https://www.ato.gov.au/careers/how-to-apply/guidelines-for-candidate-use-of-ai-in-recruitment-processes"
+      ],
+      "unverified": "APSC 'Cracking the code' could not be opened; pitch length is from the DAFF guide and search snippets.",
+      "footer": "Always follow the job ad: its limits and criteria come first."
+    },
+    "vic-ksc": {
+      "label": "VIC · Key selection criteria response",
+      "format": "KSC in a separate document or within your cover letter. Cover letter usually 1 page; some agencies allow 2.",
+      "look_for": [
+        "One clear example per criterion, using the STAR method.",
+        "The VPS capabilities in the position description, at the expected proficiency level.",
+        "Fit with the VPS values, which often appear in the KSC."
+      ],
+      "mistake": "Listing skills without an example that shows what you did and the result.",
+      "sources": [
+        "https://www.careers.vic.gov.au/how-to-reply-to-selection-criteria",
+        "https://www.deeca.vic.gov.au/careers-and-volunteering/applying-for-a-role-with-us/preparing-your-application",
+        "https://www.vpsc.vic.gov.au/wp-content/uploads/2020/09/VPS-Capability-Framework.pdf"
+      ],
+      "unverified": "No central KSC word limit; the half-page to one-page default is UNVERIFIED, so it is not on the card.",
+      "footer": "Always follow the job ad: its limits and criteria come first."
+    },
+    "qld-cover-letter": {
+      "label": "QLD · Cover letter / statement",
+      "format": "Cover letter (often called a short statement) of up to 2 pages; some ads ask for 1. Resume up to 3–4 pages.",
+      "look_for": [
+        "Evidence against the role's key capabilities or LC4Q leadership stream.",
+        "Leadership behaviours for your stream, including individual contributors, not just managers.",
+        "Examples across LC4Q's clusters: Vision, Results and Accountability."
+      ],
+      "mistake": "Assuming a separate criteria response is needed. Most ads assess the letter itself; do what the ad asks.",
+      "sources": [
+        "https://www.forgov.qld.gov.au/__data/assets/pdf_file/0018/910170/leadership-competencies-for-queensland.pdf",
+        "https://www.communities.qld.gov.au/about-us/work-us/how-apply",
+        "https://www.odpp.qld.gov.au/join-our-team/vacancies/how-to-apply",
+        "https://www.justice.qld.gov.au/about-us/work/join-our-team"
+      ],
+      "unverified": null,
+      "footer": "Always follow the job ad: its limits and criteria come first."
+    },
+    "wa-statement": {
+      "label": "WA · Statement addressing selection criteria",
+      "format": "Set by the ad: a cover letter or statement addressing the work-related requirements in the Job Description Form. Some agencies need no statement.",
+      "look_for": [
+        "A response to each work-related requirement in the Job Description Form.",
+        "Evidence pitched at the Capability Profile for the role's level.",
+        "Examples from the profile's clusters, such as achieving results and communicating effectively."
+      ],
+      "mistake": "Generic or copied wording. WA advises using AI thoughtfully and keeping your own words and examples.",
+      "sources": [
+        "https://www.wa.gov.au/government/multi-step-guides/place-of-opportunity/how-apply/application-tips",
+        "https://www.wa.gov.au/government/publications/public-sector-capability-profiles",
+        "https://search.jobs.wa.gov.au"
+      ],
+      "unverified": "WA statement length (e.g. 2 pages) is UNVERIFIED; the card gives no length and defers to the ad.",
+      "footer": "Always follow the job ad: its limits and criteria come first."
+    },
+    "sa-criteria": {
+      "label": "SA · Selection criteria response",
+      "format": "Cover letter about 2 pages, plus one or two paragraphs per criterion when asked. Some ads cap each at 1 page.",
+      "look_for": [
+        "Each criterion as a heading, with your evidence underneath.",
+        "Evidence against the capabilities listed in the role description.",
+        "Concise, relevant answers rather than long narratives."
+      ],
+      "mistake": "Not addressing the selection criteria. I Work for SA says this may rule you out.",
+      "sources": [
+        "https://iworkfor.sa.gov.au/iworkforsa/applying-faq.php",
+        "https://dit.sa.gov.au/careers/guide-to-applying-for-positions"
+      ],
+      "unverified": "The current name of SA's sector-wide capability/competency framework is UNVERIFIED, so the card refers only to 'the role description'.",
+      "footer": "Always follow the job ad: its limits and criteria come first."
+    },
+    "tas-short-form": {
+      "label": "TAS · Short-form application",
+      "format": "No more than 2 A4 pages plus resume. If the ad asks for criteria instead, about 1 page per criterion.",
+      "look_for": [
+        "Evidence against the selection criteria in the Statement of Duties.",
+        "How your experience relates to the duties described there.",
+        "A focused summary that fits the 2-page limit."
+      ],
+      "mistake": "Going over 2 pages, or using a different format from the one the ad asks for.",
+      "sources": [
+        "https://www.dpac.tas.gov.au/__data/assets/word_doc/0025/509191/Short-Form-Application-Guidelines-for-Applicants-Feb-2019.docx",
+        "https://nre.tas.gov.au/about-the-department/working-at-nre-tas/applying-for-a-job"
+      ],
+      "unverified": "No whole-of-service TAS employee capability framework is verified, so none is named. Short-form guidelines date from 2019.",
+      "footer": "Always follow the job ad: its limits and criteria come first."
+    },
+    "act-pitch": {
+      "label": "ACT · Pitch",
+      "format": "Usually up to 2 pages (some ads allow 3). A conversational letter with no headings.",
+      "look_for": [
+        "Paragraphs grouped around the requirements in the ad.",
+        "Evidence of both Professional/Technical Skills and Knowledge and Behavioural Capabilities.",
+        "Behaviours expected at the role's level under the ACTPS Shared Capability Framework."
+      ],
+      "mistake": "Writing headed, criterion-by-criterion answers when the ad asks for a pitch.",
+      "sources": [
+        "https://www.act.gov.au/__data/assets/pdf_file/0008/3121694/Applying-for-roles-in-the-ACTPS-Veterans-employment-guide.pdf",
+        "https://www.cmtedd.act.gov.au/employment-framework/performance-framework/actps-shared-capability",
+        "https://jobs.act.gov.au"
+      ],
+      "unverified": "ACTPS Shared Capability Framework domain names and level indicators are UNVERIFIED, so none are named.",
+      "footer": "Always follow the job ad: its limits and criteria come first."
+    },
+    "nt-one-page-summary": {
+      "label": "NT · One-page summary",
+      "format": "Maximum 1-page summary plus resume. You don't need to address each criterion separately.",
+      "look_for": [
+        "How your skills and experience match the role overall.",
+        "Capabilities and behaviours at the role's level under the NTPS Capability Framework.",
+        "Your most relevant evidence, kept to one page."
+      ],
+      "mistake": "Going over the one-page limit. A response to each criterion isn't required.",
+      "sources": [
+        "https://jobs.nt.gov.au/Home/HowToApply",
+        "https://ocpe.nt.gov.au/people-and-planning/leadership-and-capability/capability-framework"
+      ],
+      "unverified": "NTPS Capability Framework capability names are UNVERIFIED, so none are named.",
+      "footer": "Always follow the job ad: its limits and criteria come first."
+    }
+  },
+  "research_page": "https://app.notion.com/p/429a7b7971918163980dc43c36f9bb0b"
+}
