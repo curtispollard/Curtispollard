@@ -1,0 +1,107 @@
+Lovable commit 5b9fda9953188e2f099d2d72f1cf7a6eb504e201 (run 9 step 1), diff of src/lib/draft-engine/pipeline.ts vs 8e7b9fb.
+
+--- a/src/lib/draft-engine/pipeline.ts
++++ b/src/lib/draft-engine/pipeline.ts
+@@ -13,10 +13,11 @@
+ import { cleanCoachingQuotes } from "./coaching";
+ import type { RemovedClaim } from "./verification";
+ import { GUARDED_DRAFT_SYSTEM, GUARDED_VERIFY_SYSTEM, GUARDED_REDRAFT_SYSTEM, GUARDED_COHERENCE_SYSTEM } from "./prompts";
+-import { isGuarded, buildGuardedConsent, guardedConsentCheck, guardedDefinitions, assignExamples, scopePlan, countMismatch, sentenceExamples, misattributionCount, nearDuplicates, guardedCoachingOk, addEvidenceMarker, deniedReturned, jaccard, type GuardedFallback, type ContentSource } from "./guarded";
++import { isGuarded, isGuardedV9, buildGuardedConsent, guardedConsentCheck, guardedDefinitions, assignExamples, scopePlan, countMismatch, sentenceExamples, misattributionCount, nearDuplicates, guardedCoachingOk, guardedExampleReference, v9ClaimSupported, addEvidenceMarker, deniedReturned, jaccard, type GuardedFallback, type ContentSource } from "./guarded";
+ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+ const block = (tag: string, data: unknown) => `<${tag}>${escape(JSON.stringify(data))}</${tag}>`;
+ const str: JsonSchema = { type: "string", maxLength: 12000 };
++const OUTCOME_CLAIM = /\b(?:result|outcome|led to|reduc\w*|increas\w*|cut|adopted|approved|used by|overturned|restored|saved|signed off|%)\b/i;
+@@ -61,9 +62,10 @@
+ export async function runPlannedDraft(input: DraftInput, _deps: EngineDeps, options: PipelineOptions, followup: boolean): Promise<PipelineResult> {
+   const sources = [input.examples, ...input.answers.map((a) => a.answer)];
+   const g = isGuarded(_deps.flags);
++  const v9 = isGuardedV9(_deps.flags);
+   const cc = g ? guardedConsentCheck : consentCheck;
+-  const inventory = inventoryFor(sources, ["f", ...input.answers.map((a) => a.id.startsWith("r2-") ? `${a.id}-f` : "f")], ...
+-  if (g) assignExamples(inventory, options.r2Examples);
++  const inventory = inventoryFor(sources, ["f", ...input.answers.map((a) => v9 || a.id.startsWith("r2-") ? `${a.id}-f` : "f")], ...
++  if (g) assignExamples(inventory, options.r2Examples, _deps.flags);
+@@ -91,6 +93,7 @@
+   const factLines = (r: DraftResponse, sentence: string) => [...factsFor(r).map((f) => f.sourceLine), ...(isRoleContext(sentence) ? [roleEvidence(extractRoleFacts(input.roleText))] : [])];
++  const allSourceLines = [...new Set([...inventory.consent.safeSources.flatMap((source) => source.split(/\n+/)), roleEvidence(extractRoleFacts(input.roleText))].map((line) => line.trim()).filter(Boolean))];
+@@ -102,14 +105,36 @@
+   const supported = (r: DraftResponse, sentence: string, verdict: SentenceVerdict | undefined) => {
++    const planned = factsFor(r);
++    const outcome = () => OUTCOME_CLAIM.test(sentence) || planned.some((fact) => fact.slot === "R" && plannedFactPresent(fact, sentence, definitions));
++    const placementOk = (line: string) => {
++      if (!outcome()) return true;
++      const paragraph = r.text.split(/\n{2,}/).find((part) => part.includes(sentence)) ?? sentence;
++      const actionExamples = new Set([...sentenceExamples(paragraph, planned)].filter((example) => planned.some((fact) => fact.exampleId === example && fact.slot !== "R" && !OUTCOME_CLAIM.test(fact.fact) && plannedFactPresent(fact, paragraph, definitions))));
++      const citedExamples = new Set(planned.filter((fact) => fact.sourceLine === line).map((fact) => fact.exampleId ?? "context"));
++      return !actionExamples.size || citedExamples.has("background") || [...citedExamples].some((example) => actionExamples.has(example));
++    };
++    // V9 gives literal and same-figure evidence precedence over a model verdict, across every supplied source.
++    if (v9) {
++      const literalLine = allSourceLines.find((line) => v9ClaimSupported(sentence, line, []));
++      if (literalLine) {
++        if (placementOk(literalLine)) return true;
++        verifierMisattributionsBlocked++;
++        return false;
++      }
++    }
+     if (!verdict || verdict.verdict !== "supported" || !verdict.sourceLine?.trim()) return false;
+     const quote = normaliseSupport(verdict.sourceLine), expanded = normaliseSupport(expand(verdict.sourceLine));
+     if (!g) return factLines(r, sentence).some((s) => normaliseSupport(s).includes(quote) || normaliseSupport(expand(s)).includes(expanded));
+-    // Guarded: the cited line must exist (literally, or as a same-figure close match) and belong to the sentence's own example.
+     const nums = (t: string): string[] => normaliseSupport(expand(t)).match(/\$?\d+(?:\.\d+)?%?/g) ?? [];
+-    const planned = factsFor(r);
+-    const line = factLines(r, sentence).find(...) ?? factLines(r, sentence).find(...);
++    const availableLines = v9 ? allSourceLines : factLines(r, sentence);
++    const line = availableLines.find((s) => normaliseSupport(s).includes(quote) || normaliseSupport(expand(s)).includes(expanded)) ?? availableLines.find((s) => jaccard(s, verdict.sourceLine ?? "") >= .6 && nums(verdict.sourceLine ?? "").every((n) => nums(s).includes(n)));
+     if (!line) return false;
++    if (v9) {
++      if (!v9ClaimSupported(sentence, line, planned) || !placementOk(line)) { verifierMisattributionsBlocked++; return false; }
++      return true;
++    }
++    // Run 8: the cited line must belong to the sentence's own example, whatever the claim type.
+@@ -128,6 +153,42 @@
+   async function guardedVerify(initial: DraftResponse, index: number): Promise<DraftResponse> {
+     const r = initial;
++    if (v9) {
++      const sentences = sentencesOf(r.text.replace(/\n+/g, " "));
++      const checks = sentences.map((span) => ({ span, ...guards(r, span, index) }));
++      let verdict: Map<string, SentenceVerdict>;
++      try { verdict = await verdicts(r, index, checks, true); } catch { verdict = new Map(); }
++      const bad = new Set<string>(), failedExamples = new Set<string>();
++      for (const [i, { span, diagnostics }] of checks.entries()) {
++        const code = cc(span, inventory.consent); violations.push(...code.consentViolations);
++        const v = verdict.get(`s${i}`);
++        const consent = !code.consentOk || v?.verdict === "consent";
++        if (!consent && supported(r, span, v)) { flags.push(...diagnostics.map((d) => ({ ...d, resolved: "verified_supported" as const }))); continue; }
++        flags.push(...diagnostics.map((d) => ({ ...d, resolved: consent ? "consent" as const : "removed" as const })));
++        bad.add(span);
++        for (const example of sentenceExamples(span, factsFor(r))) failedExamples.add(example);
++        if (isSoftClaim(span)) softClaimsRemoved++;
++        else removedClaims.push({ responseIndex: index, span, supported: false, sourceQuote: null, reason: "unsupported", verificationReason: consent ? "consent" : v?.reason ?? "unconfirmed" });
++        if (consent) consentExcludedSentences.push(span);
++      }
++      // A result cannot remain when the only action/situation for that example was removed.
++      for (const span of sentences) {
++        if (bad.has(span)) continue;
++        const resultExamples = new Set(factsFor(r).filter((fact) => fact.slot === "R" && failedExamples.has(fact.exampleId ?? "") && plannedFactPresent(fact, span, definitions)).map((fact) => fact.exampleId ?? ""));
++        if (!resultExamples.size) continue;
++        const actionRemains = sentences.some((other) => !bad.has(other) && other !== span && [...resultExamples].some((example) => factsFor(r).some((fact) => fact.exampleId === example && fact.slot !== "R" && !OUTCOME_CLAIM.test(fact.fact) && plannedFactPresent(fact, other, definitions))));
++        if (!actionRemains) bad.add(span);
++      }
++      let dropped = r;
++      for (const span of bad) dropped = replaceSentence(dropped, span, "");
++      if (bad.size) {
++        const planned = factsFor(r);
++        const source = planned.find((fact) => failedExamples.has(fact.exampleId ?? "") && fact.slot !== "R") ?? planned.find((fact) => bad.has(fact.fact));
++        const reference = guardedExampleReference(source?.fact ?? "the example in this response");
++        dropped.toStrengthen = [`For ${reference}, add the missing steps or outcome in your own words.`, ...(r.toStrengthen ?? [])].slice(0, 3);
++      }
++      return dropped;
++    }
+@@ -247,7 +308,7 @@
+     // Guarded: short answers go to round 2, never to a length redraft.
+-    if (g ? !shapeOk(r) || unused(r).length > 0 : ...) {
++    if (v9 ? !shapeOk(r) : g ? !shapeOk(r) || unused(r).length > 0 : ...) {
+
+(Unchanged long lines elided with "..."; full file at Lovable ref 5b9fda9.)

@@ -1,0 +1,91 @@
+Lovable commit 5b9fda9953188e2f099d2d72f1cf7a6eb504e201 (run 9 step 1), diff of src/lib/draft-engine/guarded.ts vs 8e7b9fb.
+
+--- a/src/lib/draft-engine/guarded.ts
++++ b/src/lib/draft-engine/guarded.ts
+@@ -4,13 +4,15 @@
+  */
+ import { consentCheck, sourceLines, type ConsentPolicy, type ConsentRule } from "./consent";
+ import { contentTokens } from "./facts";
++import { normaliseSupport, supportTokens } from "./support";
+ import { coachingQuotesOk } from "./coaching";
+ import { sentencesOf, type LintFailureDetail } from "./lint";
+ import type { EvidencePlan, PlannedFact, PlanInventory, StarSlot } from "./plan";
+ import type { Panel, DraftResponse } from "./schemas";
+
+-export interface EngineFlags { guardedRedraft?: boolean }
+-export const isGuarded = (flags?: EngineFlags): boolean => flags?.guardedRedraft === true;
++export interface EngineFlags { guardedRedraft?: boolean; guardedRedraftV9?: boolean }
++export const isGuardedV9 = (flags?: EngineFlags): boolean => flags?.guardedRedraftV9 === true;
++export const isGuarded = (flags?: EngineFlags): boolean => flags?.guardedRedraft === true || isGuardedV9(flags);
+ export interface GuardedFallback { responseIndex: number; criterionId: string; reason: "unsupported_after_redraft" | "denylist_returned" | "verifier_error" | "redraft_error"; spans: number; }
+ export type ContentSource = "model" | "fallback";
+
+@@ -119,14 +121,38 @@
+
+ /** Lines that continue the previous example rather than starting a new one. */
+ const CONTINUES = /^(?:it|this|that|they|these|those|then|after (?:that|this)|afterwards|as a result|result|outcome|all|both|which|so|the result|feedback)\b/i;
+-/** Each fact gets the example (source line group) it came from; round-2 answers inherit their question's example. */
+-export function assignExamples(inventory: PlanInventory, r2Examples: Record<string, string> = {}): void {
++const V9_CONTINUES = /^(?:the (?:teenager|participant|client|child|person|applicant|recipient)|.*\b(?:decision|funding|outcome|result)\b.*\b(?:overturned|restored|approved|reduced|increased|saved))\b/i;
++const BACKGROUND = /\b(?:security clearance|baseline clearance|clearance|qualification|bachelor|master|llb|degree|diploma|certificate|years? (?:of )?experience|since \d{4}|tenure|employer|current role|position title)\b/i;
++const ROLE_TITLE = /\b(?:i am|i'm|i work as|currently)\b[^.!?]*\b(?:officer|manager|adviser|advisor|coordinator|lead|assistant|director|analyst)\b/i;
++export const isBackgroundFact = (text: string): boolean => BACKGROUND.test(text) || ROLE_TITLE.test(text);
++const answerId = (id: string): string | null => id.match(/^(.+)-f\d+$/)?.[1] ?? null;
++/** Each fact gets the example (source line group) it came from; V9 also binds answer ids to the named source example. */
++export function assignExamples(inventory: PlanInventory, r2Examples: Record<string, string> = {}, flags?: EngineFlags): void {
+   let k = 0, current = "", prevLine = "";
++  const v9 = isGuardedV9(flags);
++  const noteFacts = inventory.catalog.filter((fact) => !answerId(fact.id) || answerId(fact.id) === "f");
+   for (const fact of inventory.catalog) {
+-    const r2 = fact.id.match(/^(r2-[^-]+(?:-[^-f]+)?)-f\d+$/)?.[1];
++    const answer = answerId(fact.id);
++    if (v9 && isBackgroundFact(fact.fact)) { fact.exampleId = "background"; continue; }
++    if (answer && answer !== "f") {
++      if (r2Examples[answer]) { fact.exampleId = r2Examples[answer]; continue; }
++      if (v9) {
++        const keyTokens = new Set(contentTokens(answer.replace(/_/g, " ")).filter((token) => !["example", "outcome", "result", "answer", "followup"].includes(token)));
++        let best: { id: string; score: number } | null = null;
++        for (const candidate of noteFacts) {
++          if (!candidate.exampleId || candidate.exampleId === "background") continue;
++          const words = new Set(contentTokens(`${candidate.fact} ${candidate.sourceLine}`));
++          const score = [...keyTokens].filter((token) => words.has(token)).length;
++          if (score > (best?.score ?? 0)) best = { id: candidate.exampleId, score };
++        }
++        fact.exampleId = best?.id ?? `x-${answer}`;
++        continue;
++      }
++      const r2 = answer.match(/^(r2-[^-]+(?:-[^-f]+)?)$/)?.[1];
+       if (r2) { fact.exampleId = r2Examples[r2] ?? `x-${r2}`; continue; }
++    }
+     if (fact.sourceLine !== prevLine) {
+-      if (!current || !CONTINUES.test(fact.sourceLine.trim())) current = `e${++k}`;
++      if (!current || !(CONTINUES.test(fact.sourceLine.trim()) || (v9 && V9_CONTINUES.test(fact.sourceLine.trim())))) current = `e${++k}`;
+       prevLine = fact.sourceLine;
+     }
+     fact.exampleId = current;
+@@ -238,5 +264,25 @@
+   if (slot === "A") return `For ${ref}, which steps did you take yourself, as opposed to the wider team?`;
+   return `For ${ref}, what one further detail would show what you did or what changed?`;
+ }
++const OUTCOME = /\b(?:result|outcome|led to|reduc\w*|increas\w*|cut|adopted|approved|used by|overturned|restored|saved|signed off|%)\b/i;
++const figures = (text: string): string[] => normaliseSupport(text).match(/\$?\d+(?:\.\d+)?%?/g) ?? [];
++/** V9 support: literal evidence always wins; example ownership constrains outcome claims only. */
++export function v9ClaimSupported(sentence: string, line: string, planned: PlannedFact[]): boolean {
++  const claim = normaliseSupport(sentence), source = normaliseSupport(line);
++  const tokens = [...new Set(supportTokens(sentence))], available = new Set(supportTokens(line));
++  const share = tokens.length ? tokens.filter((token) => available.has(token)).length / tokens.length : 0;
++  const sameFigures = figures(sentence).every((figure) => figures(line).includes(figure));
++  if (!!claim && (source.includes(claim) || (share >= .8 && sameFigures))) return true;
++  if (!planned.length) return false;
++  const lineFacts = planned.filter((fact) => fact.sourceLine === line);
++  if ((lineFacts.length && lineFacts.every((fact) => fact.exampleId === "background")) || isBackgroundFact(sentence)) return true;
++  const resultFacts = planned.filter((fact) => fact.slot === "R" && overlap(sentence, fact.fact) >= .5);
++  if (!OUTCOME.test(sentence) && !resultFacts.length) return true;
++  const ownActions = [...sentenceExamples(sentence, planned, line)].filter((example) => planned.some((fact) => fact.exampleId === example && fact.slot !== "R" && !OUTCOME.test(fact.fact) && overlap(sentence, fact.fact) >= .5));
++  const citedExamples = new Set(lineFacts.map((fact) => fact.exampleId ?? "context"));
++  const resultExamples = new Set(resultFacts.map((fact) => fact.exampleId ?? "context"));
++  return !(ownActions.length && ![...citedExamples, ...resultExamples].some((example) => ownActions.includes(example)));
++}
++
+ export const addEvidenceMarker = (sentence: string): string => /\b(?:result|outcome|reduc\w*|increas\w*|improv\w*|achiev\w*|feedback|saved|on time)\b/i.test(sentence) ? "[ADD EVIDENCE: the outcome here, in your own words]" : "[ADD EVIDENCE: what you did here, in your own words]";
+ export const deniedReturned = (sentence: string, denylist: string[]): boolean => denylist.some((d) => jaccard(d, sentence) >= .6);
