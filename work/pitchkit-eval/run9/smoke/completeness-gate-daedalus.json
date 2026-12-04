@@ -1,0 +1,506 @@
+{
+ "PK-03": {
+  "stage": "round2",
+  "factsPlanned": 20,
+  "leftOutWithReason": 5,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f4",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "I also like data I did a pivot table thing on workforce vacancies which people used"
+   },
+   {
+    "id": "pivot_table_analysis-f17",
+    "criterionId": "C1",
+    "slot": "S",
+    "fact": "Combined vacancy data from 14 local health districts"
+   },
+   {
+    "id": "f6",
+    "criterionId": "C2",
+    "slot": "S",
+    "fact": "oh and I wrote QTBs during estimates season last year"
+   },
+   {
+    "id": "f7",
+    "criterionId": "C2",
+    "slot": "A",
+    "fact": "like 15 of them"
+   },
+   {
+    "id": "qtb_feedback-f20",
+    "criterionId": "C2",
+    "slot": "R",
+    "fact": "None were sent back for rewrite"
+   },
+   {
+    "id": "f1",
+    "criterionId": "C3",
+    "slot": "S",
+    "fact": "Also I sat on that working group thing with the PHNs"
+   },
+   {
+    "id": "role_title-f21",
+    "criterionId": "C3",
+    "slot": "S",
+    "fact": "Senior Policy Officer"
+   },
+   {
+    "id": "role_title-f22",
+    "criterionId": "C3",
+    "slot": "S",
+    "fact": "Grade 6 equivalent"
+   },
+   {
+    "id": "f2",
+    "criterionId": "C3",
+    "slot": "S",
+    "fact": "there were lots of meetings"
+   }
+  ],
+  "removedClaims": 5,
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 64,
+    "limit": 250,
+    "pct": 25.6,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C2",
+    "words": 5,
+    "limit": 250,
+    "pct": 2.0,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C3",
+    "words": 57,
+    "limit": 250,
+    "pct": 22.8,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-04": {
+  "stage": "round2",
+  "factsPlanned": 18,
+  "leftOutWithReason": 3,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f1",
+    "criterionId": "C1",
+    "slot": "S",
+    "fact": "Led the rollout of a new teacher registration portal across 3 regional offices"
+   },
+   {
+    "id": "f2",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "Ran the project plan"
+   },
+   {
+    "id": "f3",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "risk register"
+   },
+   {
+    "id": "f5",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "Managed vendor"
+   },
+   {
+    "id": "f6",
+    "criterionId": "C1",
+    "slot": "T",
+    "fact": "Dealt with a scope change halfway"
+   },
+   {
+    "id": "portal_result-f9",
+    "criterionId": "C1",
+    "slot": "R",
+    "fact": "Went live 2 weeks late but under the $410k budget by about $30k"
+   },
+   {
+    "id": "scope_change-f13",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "got exec approval for the delay rather than cut testing"
+   },
+   {
+    "id": "f8",
+    "criterionId": "C3",
+    "slot": "S",
+    "fact": "Once raised a conflict of interest about a vendor my brother-in-law worked for"
+   }
+  ],
+  "removedClaims": 5,
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 17,
+    "limit": 300,
+    "pct": 5.7,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C2",
+    "words": 16,
+    "limit": 300,
+    "pct": 5.3,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 26,
+    "limit": 300,
+    "pct": 8.7,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C4",
+    "words": 36,
+    "limit": 300,
+    "pct": 12.0,
+    "status": "thin",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-08": {
+  "stage": "round2",
+  "factsPlanned": 8,
+  "leftOutWithReason": 5,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f3",
+    "criterionId": "c2",
+    "slot": "S",
+    "fact": "caseload ~35"
+   },
+   {
+    "id": "lived_experience_disclosure-f6",
+    "criterionId": "c4",
+    "slot": "S",
+    "fact": "I'm a parent of a child with disability"
+   }
+  ],
+  "removedClaims": 4,
+  "responses": [
+   {
+    "criterionId": "pitch",
+    "words": 90,
+    "limit": 400,
+    "pct": 22.5,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-21": {
+  "stage": "round2",
+  "factsPlanned": 13,
+  "leftOutWithReason": 0,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f1",
+    "criterionId": "C1",
+    "slot": "S",
+    "fact": "yrs research officer at a homelessness peak body (VIC)"
+   },
+   {
+    "id": "f2",
+    "criterionId": "C1",
+    "slot": "T",
+    "fact": "Wrote a submission to a parliamentary inquiry on rooming houses"
+   },
+   {
+    "id": "inquiry_method-f8",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "drafted 6 recommendations"
+   },
+   {
+    "id": "f6",
+    "criterionId": "C3",
+    "slot": "R",
+    "fact": "it was corrected before release"
+   },
+   {
+    "id": "integrity_example-f13",
+    "criterionId": "C3",
+    "slot": "R",
+    "fact": "we corrected it and added a data check step"
+   }
+  ],
+  "removedClaims": 3,
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 25,
+    "limit": 400,
+    "pct": 6.2,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C2",
+    "words": 37,
+    "limit": 400,
+    "pct": 9.2,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 23,
+    "limit": 400,
+    "pct": 5.8,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-22": {
+  "stage": "round2",
+  "factsPlanned": 13,
+  "leftOutWithReason": 0,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f1",
+    "criterionId": "context",
+    "slot": "S",
+    "fact": "Project officer at a community housing provider 4 yrs"
+   }
+  ],
+  "removedClaims": 2,
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 147,
+    "limit": 450,
+    "pct": 32.7,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-25": {
+  "stage": "round2",
+  "factsPlanned": 11,
+  "leftOutWithReason": 2,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f1",
+    "criterionId": "context",
+    "slot": "S",
+    "fact": "Quarantine inspector at a port in Victoria 2 yrs"
+   },
+   {
+    "id": "f2",
+    "criterionId": "c1",
+    "slot": "A",
+    "fact": "Inspected containers and vessels"
+   },
+   {
+    "id": "f3",
+    "criterionId": "c3",
+    "slot": "S",
+    "fact": "Did industry info sessions"
+   },
+   {
+    "id": "fruit_fly_result-f5",
+    "criterionId": "c2",
+    "slot": "R",
+    "fact": "I don't know what happened after I reported it"
+   },
+   {
+    "id": "fruit_fly_result-f6",
+    "criterionId": "c2",
+    "slot": "R",
+    "fact": "it went to the response team"
+   },
+   {
+    "id": "r2-2-f12",
+    "criterionId": "c3",
+    "slot": "R",
+    "fact": "Importers asked for the session slides"
+   },
+   {
+    "id": "r2-2-f13",
+    "criterionId": "c3",
+    "slot": "R",
+    "fact": "and 2 freight forwarders asked me to run sessions for their staff"
+   }
+  ],
+  "removedClaims": 4,
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 49,
+    "limit": 900,
+    "pct": 5.4,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-04-skip": {
+  "stage": "round2",
+  "factsPlanned": 16,
+  "leftOutWithReason": 4,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f6",
+    "criterionId": "C1",
+    "slot": "T",
+    "fact": "Dealt with a scope change halfway"
+   },
+   {
+    "id": "f5",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "Managed vendor"
+   },
+   {
+    "id": "scope_change-f13",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "got exec approval for the delay rather than cut testing"
+   },
+   {
+    "id": "conflict_of_interest-f16",
+    "criterionId": "C3",
+    "slot": "A",
+    "fact": "Declared it in writing"
+   },
+   {
+    "id": "conflict_of_interest-f17",
+    "criterionId": "C3",
+    "slot": "A",
+    "fact": "stepped out of the evaluation panel"
+   },
+   {
+    "id": "conflict_of_interest-f18",
+    "criterionId": "C3",
+    "slot": "R",
+    "fact": "Procurement continued with no issue"
+   }
+  ],
+  "removedClaims": 3,
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 59,
+    "limit": 300,
+    "pct": 19.7,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C2",
+    "words": 17,
+    "limit": 300,
+    "pct": 5.7,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 0,
+    "limit": 300,
+    "pct": 0.0,
+    "status": "placeholder",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C4",
+    "words": 18,
+    "limit": 300,
+    "pct": 6.0,
+    "status": "thin",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-25-skip": {
+  "stage": "round2",
+  "factsPlanned": 6,
+  "leftOutWithReason": 3,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f1",
+    "criterionId": "c1",
+    "slot": "S",
+    "fact": "Quarantine inspector at a port in Victoria 2 yrs"
+   },
+   {
+    "id": "f2",
+    "criterionId": "c1",
+    "slot": "A",
+    "fact": "Inspected containers and vessels"
+   },
+   {
+    "id": "f4",
+    "criterionId": "c2",
+    "slot": "T",
+    "fact": "Found a fruit fly detection once"
+   },
+   {
+    "id": "fruit_fly_result-f6",
+    "criterionId": "c2",
+    "slot": "R",
+    "fact": "it went to the response team"
+   },
+   {
+    "id": "f3",
+    "criterionId": "c3",
+    "slot": "T",
+    "fact": "Did industry info sessions"
+   },
+   {
+    "id": "info_sessions-f7",
+    "criterionId": "c3",
+    "slot": "A",
+    "fact": "Ran 6 sessions for importers"
+   }
+  ],
+  "removedClaims": 6,
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 14,
+    "limit": 900,
+    "pct": 1.6,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ }
+}
