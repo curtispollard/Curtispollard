@@ -1,0 +1,323 @@
+{
+ "PK-03": {
+  "stage": "round2",
+  "factsPlanned": 17,
+  "leftOutWithReason": 8,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f4",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "I also like data I did a pivot table thing on workforce vacancies which people used"
+   },
+   {
+    "id": "pivot_table_analysis-f17",
+    "criterionId": "C1",
+    "slot": "S",
+    "fact": "Combined vacancy data from 14 local health districts"
+   },
+   {
+    "id": "f7",
+    "criterionId": "C2",
+    "slot": "S",
+    "fact": "like 15 of them"
+   }
+  ],
+  "removedClaims": 5,
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 60,
+    "limit": 250,
+    "pct": 24.0,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C2",
+    "words": 19,
+    "limit": 250,
+    "pct": 7.6,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C3",
+    "words": 60,
+    "limit": 250,
+    "pct": 24.0,
+    "status": "complete",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-04": {
+  "stage": "round2",
+  "factsPlanned": 18,
+  "leftOutWithReason": 3,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f5",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "Managed vendor"
+   },
+   {
+    "id": "f6",
+    "criterionId": "C1",
+    "slot": "S",
+    "fact": "Dealt with a scope change halfway"
+   },
+   {
+    "id": "scope_change-f13",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "got exec approval for the delay rather than cut testing"
+   },
+   {
+    "id": "f8",
+    "criterionId": "C3",
+    "slot": "S",
+    "fact": "Once raised a conflict of interest about a vendor my brother-in-law worked for"
+   }
+  ],
+  "removedClaims": 5,
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 61,
+    "limit": 300,
+    "pct": 20.3,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C2",
+    "words": 17,
+    "limit": 300,
+    "pct": 5.7,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 26,
+    "limit": 300,
+    "pct": 8.7,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C4",
+    "words": 35,
+    "limit": 300,
+    "pct": 11.7,
+    "status": "thin",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-08": {
+  "stage": "round2",
+  "factsPlanned": 8,
+  "leftOutWithReason": 5,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f3",
+    "criterionId": "c1",
+    "slot": "S",
+    "fact": "caseload ~35"
+   },
+   {
+    "id": "lived_experience_disclosure-f6",
+    "criterionId": "c2",
+    "slot": "S",
+    "fact": "I'm a parent of a child with disability"
+   }
+  ],
+  "removedClaims": 3,
+  "responses": [
+   {
+    "criterionId": "pitch",
+    "words": 75,
+    "limit": 400,
+    "pct": 18.8,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-21": {
+  "stage": "round2",
+  "factsPlanned": 13,
+  "leftOutWithReason": 0,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [],
+  "removedClaims": 1,
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 65,
+    "limit": 400,
+    "pct": 16.2,
+    "status": "complete",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C2",
+    "words": 42,
+    "limit": 400,
+    "pct": 10.5,
+    "status": "complete",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 36,
+    "limit": 400,
+    "pct": 9.0,
+    "status": "thin",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": true
+ },
+ "PK-22": {
+  "stage": "round2",
+  "factsPlanned": 13,
+  "leftOutWithReason": 0,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [],
+  "removedClaims": 2,
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 137,
+    "limit": 450,
+    "pct": 30.4,
+    "status": "complete",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": true
+ },
+ "PK-25": {
+  "stage": "round2",
+  "factsPlanned": 12,
+  "leftOutWithReason": 2,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [],
+  "removedClaims": 2,
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 126,
+    "limit": 900,
+    "pct": 14.0,
+    "status": "complete",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": true
+ },
+ "PK-04-skip": {
+  "stage": "round2",
+  "factsPlanned": 17,
+  "leftOutWithReason": 3,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f5",
+    "criterionId": "C1",
+    "slot": "A",
+    "fact": "Managed vendor"
+   },
+   {
+    "id": "f6",
+    "criterionId": "C1",
+    "slot": "T",
+    "fact": "Dealt with a scope change halfway"
+   },
+   {
+    "id": "f8",
+    "criterionId": "C3",
+    "slot": "S",
+    "fact": "Once raised a conflict of interest about a vendor my brother-in-law worked for"
+   }
+  ],
+  "removedClaims": 2,
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 81,
+    "limit": 300,
+    "pct": 27.0,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C2",
+    "words": 17,
+    "limit": 300,
+    "pct": 5.7,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 26,
+    "limit": 300,
+    "pct": 8.7,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C4",
+    "words": 18,
+    "limit": 300,
+    "pct": 6.0,
+    "status": "thin",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-25-skip": {
+  "stage": "round2",
+  "factsPlanned": 6,
+  "leftOutWithReason": 3,
+  "leftOutNoReason": 0,
+  "unusedPlannedFacts": [
+   {
+    "id": "f4",
+    "criterionId": "c1",
+    "slot": "A",
+    "fact": "Found a fruit fly detection once"
+   },
+   {
+    "id": "fruit_fly_result-f6",
+    "criterionId": "c1",
+    "slot": "R",
+    "fact": "it went to the response team"
+   }
+  ],
+  "removedClaims": 5,
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 57,
+    "limit": 900,
+    "pct": 6.3,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ }
+}
