@@ -1,7 +1,7 @@
 import openpyxl, datetime as dt, sys, os, random, json
 D = dt.datetime
-BASE = '/tmp/claude-0/-home-user/c4d0ab43-6fbf-568d-a19e-3d9b1cb766a6/scratchpad/gst-v34'
-SRC = '/tmp/claude-0/-home-user/c4d0ab43-6fbf-568d-a19e-3d9b1cb766a6/scratchpad/store-assets/for-curtis/Sole-Trader GST & BAS Tracker FY2026-27 v3.4.xlsx'
+BASE = os.environ['GST_RUN'] + '/gst-v34'   # set by work/gst-tests/run_all.sh
+SRC = os.environ['GST_TRACKER']
 
 INC_COLS = 'A B C D E F K'.split()  # date, ref, cust, desc, amount, treatment, notes
 EXP_COLS = {'A': 0, 'B': 1, 'C': 2, 'D': 3, 'E': 4, 'F': 5, 'G': 6, 'H': 7, 'I': 8, 'O': 9, 'Q': 10}

@@ -1,8 +1,8 @@
-import openpyxl, datetime as dt
+import openpyxl, datetime as dt, os
 D=dt.datetime
-SP='/tmp/claude-0/-home-user/c4d0ab43-6fbf-568d-a19e-3d9b1cb766a6/scratchpad/'
+SP=os.environ['GST_RUN']+'/'   # set by work/gst-tests/run_all.sh
 B=SP+'e39/'
-SRC=SP+'store-assets/for-curtis/Sole-Trader GST & BAS Tracker FY2026-27 v3.9.xlsx'
+SRC=os.environ['GST_TRACKER']
 T='Taxable (GST)'; GI='GST included'; MS='Materials & stock'
 def load(): return openpyxl.load_workbook(SRC)
 def irow(ws,r,date,amt,treat,L=None):
@@ -58,7 +58,7 @@ wb=load(); irow(wb['Income'],5,'#VALUE!',1100,T); wb.save(B+'in/E14r1.xlsx')    
 wb=load(); erow(wb['Expenses'],5,D(2026,10,5),110,GI,MS); wb['Expenses']['I5']='#N/A'; wb.save(B+'in/E14r2.xlsx')  # repro 2
 wb=load(); wb['BAS Summary']['B17']='#N/A'; wb.save(B+'in/E14lodged.xlsx')
 # ---- lower/upper-case list values vs dropdown values on the 600-row extended fuzz input
-F2=SP+'gst-v39/out/F2_fuzz_ext.xlsx'
+F2=SP+'gst-v34/out/F2_fuzz_ext.xlsx'
 for name,fn in (('LC',str.lower),('UC',str.upper)):
     wb=openpyxl.load_workbook(F2)
     for ws,cols in ((wb['Income'],'FL'),(wb['Expenses'],'DFHIS')):

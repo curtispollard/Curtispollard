@@ -1,6 +1,6 @@
-import openpyxl, json, datetime as dt, sys
+import openpyxl, json, datetime as dt, sys, os
 from decimal import Decimal as Dm, ROUND_HALF_UP, ROUND_DOWN
-BASE = '/tmp/claude-0/-home-user/c4d0ab43-6fbf-568d-a19e-3d9b1cb766a6/scratchpad/gst-v34'
+BASE = os.environ['GST_RUN'] + '/gst-v34'   # set by work/gst-tests/run_all.sh
 C = {}
 def wb(n):
     if n not in C: C[n] = openpyxl.load_workbook(f'{BASE}/calc/{n}.xlsx', data_only=True)
@@ -55,7 +55,7 @@ case(24, 'Car limit (E1)', 'Car $91,242.80 50%, Q $8,075.91; also 100%', [(A,E,'
 case(25, 'G10 (E2)', 'Car $77,000 100%', [(A,B,'C15',69883),(A,E,'R14',69883)])
 case(26, 'G10 (E2)', 'Car $91,242.80 50%', [(A,B,'D15',34941.5),(A,E,'R15',34941.5),('C_car100',B,'D15',69883)])
 case(27, 'G10', 'Capital tool $5,500', [(A,B,'B15',5500)])
-case(28, 'G11', 'Q1 non-capital purchases', [(A,B,'B16',3466.55)])
+case(28, 'G11', 'Q1 non-capital purchases (business share since v3.5; tracker test log: 3,405.36)', [(A,B,'B16',3405.36)])
 case(29, 'Q1 BAS', 'All Q1 rows', [(A,B,'B8',5350),(A,B,'B11',100),(A,B,'B12',716.30),(A,B,'B39',5350),(A,B,'B40',100),(A,B,'B41',716)])
 case(30, 'Q2 BAS (E3)', 'Refund -$220 of a Q1 sale', [(A,B,'C8',2532.55),(A,B,'C11',223.87),(A,B,'C12',6413.00),(A,B,'C13',-6189.13)])
 case(31, 'Q3 BAS (E1+E3)', 'Credit note -$110 + car', [(A,B,'D11',310.00),(A,B,'D12',3184.00),(A,B,'D13',-2874.00)])
@@ -65,7 +65,7 @@ case(34, 'Year-end', '30 Jun 2027 23:30; 1 Jul 2027; 30 Jun 2026', [(A,I,'I19','
 case(35, 'Blank / bad rows', 'Blank, no date, text amount, no treatment', [(A,I,'J25',''),(A,I,'J22','Add a date'),(A,I,'J23','Amount is not a number'),(A,I,'J24','Pick GST treatment'),(A,B,'B33',10)])
 case(36, 'Due dates', 'Q1 to Q4', [(A,B,'B7',D(2026,10,28)),(A,B,'C7',D(2027,3,1)),(A,B,'D7',D(2027,4,28)),(A,B,'E7',D(2027,7,28))])
 case(37, 'Online concession', 'Self-lodger online dates', [(A,'Settings','F16',D(2026,11,11)),(A,'Settings','F17','No extra time (already extended)'),(A,'Settings','F18',D(2027,5,12)),(A,'Settings','F19',D(2027,8,11))])
-case(38, 'Status', 'As at 1 Dec 2026', [(A,B,'B19','OVERDUE'),(A,B,'C19','Upcoming')])
+case(38, 'Status', 'As at 1 Dec 2026', [(A,B,'B19','Due date passed'),(A,B,'C19','Upcoming')])
 case(39, 'PAYG (out of scope)', 'Disclosed, not calculated', [(A,B,'C22',('contains','PAYG')),(A,'Start Here','B43',('startswith','PAYG instalments'))])
 case(40, 'Not registered', 'Taxable sales; $1,210 purchase no invoice', [('B1_unreg_under',I,'G5',0),('B1_unreg_under',I,'H5',6000),('B1_unreg_under',E,'J5',0),('B1_unreg_under',E,'M5','OK'),('B1_unreg_under',B,'B19','Not GST-registered: no GST to report')])
 case(41, '$75k test', 'Current 74,999.99', [('B1_unreg_under',B,'B25',74999.99),('B1_unreg_under',B,'D25','Over 80% of $75,000')])
@@ -110,7 +110,10 @@ def model(inp):
         rows_e.append(j)
         held = (j > 0 and E > Dm('82.5') and r.get('I') != 'Yes') or (Q is not None and abs(Q) > abs(E) / 11 + Dm('0.01'))
         if q is None: continue
-        g10 = r2(LIM * bu) if (car and E > LIM) else E
+        # v3.5 rule (tracker log: 'G10/G11 = business share of each purchase; a car counts at no more than
+        # the car limit, then x business use'). An out-of-range business use counts at 100% (Athena N1).
+        bu_ok = bu if Dm(0) <= bu <= Dm(1) else Dm(1)
+        g10 = r2((min(E, LIM) if car else E) * bu_ok)
         tot[q]['G10' if r.get('H') == 'Yes' else 'G11'] += g10
         if held: continue
         if r.get('S') == 'Yes': tot[q]['A1'] -= j

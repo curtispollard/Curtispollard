@@ -1,0 +1,45 @@
+# Checks Athena's hand-worked S1 baseline (QA v3.9, section 1) and the D1 fix on the recalculated files.
+# Expected values are Athena's hand-worked figures, copied from her QA page; nothing is derived from the sheet.
+import openpyxl, os, datetime as dt
+RUN = os.environ['GST_RUN'] + '/ath/calc/'
+C = {}
+def v(f, s, c):
+    if f not in C: C[f] = openpyxl.load_workbook(RUN + f + '.xlsx', data_only=True)
+    return C[f][s][c].value
+res = []
+def case(tag, desc, checks):
+    bad = []
+    for f, s, c, exp in checks:
+        got = v(f, s, c)
+        if isinstance(exp, dt.date):
+            ok = isinstance(got, dt.datetime) and got.date() == exp
+        elif isinstance(exp, (int, float)) and not isinstance(exp, bool):
+            ok = isinstance(got, (int, float)) and abs(got - exp) < 0.005
+        else:
+            ok = got == exp
+        if not ok: bad.append(f'{f}!{s}!{c} got {got!r} exp {exp!r}')
+    res.append((tag, not bad)); print('PASS' if not bad else 'FAIL', tag, desc, bad)
+B = 'BAS Summary'
+# ---- S1 (registered, cash basis), recalculated with today = 2 Dec 2026
+lab = {'G1': (8, 3080, 6050, 1100), '1A': (11, 200, 560, 100), '1B': (12, 105, 6379, 0),
+       'G10': (15, 0, 69883, 0), 'G11': (16, 2035, -44, 30)}
+for name, (row, q1, q2, q3) in lab.items():
+    case(f'S1-{name}', f'{name} Q1-Q3 hand-worked', [('s1', B, f'B{row}', q1), ('s1', B, f'C{row}', q2), ('s1', B, f'D{row}', q3)])
+case('S1-net', 'Net and result Q1/Q2', [('s1', B, 'B13', 95), ('s1', B, 'B14', 'Pay ATO'), ('s1', B, 'C13', -5819), ('s1', B, 'C14', 'Refund due')])
+case('S1-keep', 'Keep aside 95 + 100', [('s1', B, 'B22', 195)])
+case('S1-turnover', 'Turnover at 2 Dec 2026 = 7,850 (Jan 2027 sale left out)', [('s1', B, 'B25', 7850)])
+case('S1-checks', '1 issue ($880 no invoice), $80 held back', [('s1', B, 'B33', 1), ('s1', B, 'B32', 1), ('s1', B, 'B34', 80), ('s1', B, 'B29', 0)])
+case('S1-whole', 'Whole dollars Q1', [('s1', B, 'B39', 3080), ('s1', B, 'B40', 200), ('s1', B, 'B41', 105)])
+case('S1-due', 'Due dates (Q2 Sunday roll to Mon 1 Mar 2027)', [('s1', B, 'B7', dt.date(2026, 10, 28)), ('s1', B, 'C7', dt.date(2027, 3, 1)),
+     ('s1', B, 'D7', dt.date(2027, 4, 28)), ('s1', B, 'E7', dt.date(2027, 7, 28))])
+# ---- D1 (Athena QA v3.9 defect 1)
+MSG = 'Retype the sales figures: an error value is in Settings rows 46–57 or the projected turnover'
+case('D1-1', 'Settings C57 = #N/A: counted, retype message', [('d1_c57', B, 'B29', 1), ('d1_c57', B, 'D25', MSG), ('d1_c57', B, 'B33', 1)])
+case('D1-2', 'Projected turnover B26 = #VALUE!: counted, retype message', [('d1_b26', B, 'B29', 1), ('d1_b26', B, 'D25', MSG), ('d1_b26', B, 'B33', 1)])
+case('D1-3', 'Settings C4 = #N/A: counted', [('d1_c4', B, 'B29', 1), ('d1_c4', B, 'B33', 1)])
+case('D1-4', 'Clean file: 0 and All clear', [('d1_clean', B, 'B29', 0), ('d1_clean', B, 'B33', 0), ('d1_clean', B, 'C33', 'All clear'),
+     ('d1_clean', B, 'D25', 'Under $75,000 on the figures entered')])
+case('D1-5', 'S1 + C57 error: every BAS label equals S1', [('d1_s1_c57', B, f'{c}{r}', v('s1', B, f'{c}{r}')) for r in (8, 11, 12, 15, 16) for c in 'BCDE']
+     + [('d1_s1_c57', B, 'B29', 1), ('d1_s1_c57', B, 'D25', MSG)])
+case('D1-6', 'Three turnover errors counted as 3', [('d1_multi', B, 'B29', 3), ('d1_multi', B, 'D25', MSG)])
+print('RESULT', sum(ok for _, ok in res), '/', len(res))

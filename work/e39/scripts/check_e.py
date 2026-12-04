@@ -1,6 +1,6 @@
-import openpyxl, glob, zipfile, re
-SP='/tmp/claude-0/-home-user/c4d0ab43-6fbf-568d-a19e-3d9b1cb766a6/scratchpad/'
-PROD=SP+'store-assets/for-curtis/Sole-Trader GST & BAS Tracker FY2026-27 v3.9.xlsx'
+import openpyxl, glob, zipfile, re, os
+SP=os.environ['GST_RUN']+'/'   # set by work/gst-tests/run_all.sh
+PROD=os.environ['GST_TRACKER']
 C={}
 def wbk(p):
     if p not in C: C[p]=openpyxl.load_workbook(SP+p,data_only=True)
@@ -18,12 +18,10 @@ def flag(tag,desc,ok,info=''):
     res.append((tag,ok)); print('PASS' if ok else 'FAIL',tag,desc,info)
 B='BAS Summary'; S1='ath39/calc/s1.xlsx'; S2='ath39/calc/s2.xlsx'
 MSG='Error value in this row (#N/A, #VALUE!…): retype it. Left out of the BAS'
-# ---------- Athena
-case('QA1-Q1','Athena cold use Q1',[(S1,B,'B8',11453.33),(S1,B,'B11',723.03),(S1,B,'B12',4796.86),(S1,B,'B13',-4073.83),(S1,B,'B15',50980.60),(S1,B,'B16',4331.89),(S1,B,'B39',11453),(S1,B,'B40',723),(S1,B,'B41',4796),(S1,B,'B14','Refund due')])
-case('QA1-Q2','Athena Q2 carry-over (status wording now "Due date passed")',[(S1,B,'C8',5800),(S1,B,'C11',518.75),(S1,B,'C12',184.80),(S1,B,'C13',333.95),(S1,B,'C14','Pay ATO'),(S1,B,'B22',603.95),(S1,B,'B25',14030.30),(S1,B,'B19','Due date passed'),(S1,B,'C19','Upcoming'),(S1,B,'B33',4),(S1,B,'B29',0)])
-case('QA2','Athena E12 inputs',[(S2,'Income','J5','Pick GST treatment from the list'),(S2,'Income','J6','OK'),(S2,'Income','G6',100),(S2,'Income','J7','Pick GST treatment from the list'),
-  (S2,'Income','J9','Pick Yes or No in column L'),(S2,'Income','J11','Pick GST treatment from the list'),(S2,'Expenses','M5','Pick a category from the list'),(S2,'Expenses','M6','Pick GST status from the list'),
-  (S2,B,'B11',100),(S2,B,'B12',0),(S2,B,'C12',2272727.27),(S2,B,'D12',0.1),(S2,B,'B31',6)])
+# ---------- Athena v3.7/v3.8 QA1/QA2 scenarios (ath39/s1, s2) were never committed, so they cannot be rebuilt.
+# They are replaced by Athena's fully specified v3.9 hand-worked baseline S1 in work/gst-tests/scripts/check_v310.py.
+B='BAS Summary'
+MSG='Error value in this row (#N/A, #VALUE!…): retype it. Left out of the BAS'
 # ---------- E12
 E='e39/calc/E12a.xlsx'
 case('E12-1','"Taxable" flagged',[(E,'Income','J5','Pick GST treatment from the list'),(E,'Income','G5',0)])
@@ -87,10 +85,10 @@ st=w['Settings']
 lists=[f'{c}{r}' for c,a,b in (('G',5,9),('H',5,8),('I',5,6),('G',25,43)) for r in range(a,b+1)]
 inputs=[f'C{r}' for r in list(range(4,8))+list(range(46,58))]
 flag('Rb-2','Settings protected; list cells locked; 16 input cells open',st.protection.sheet and all(st[c].protection.locked for c in lists) and not any(st[c].protection.locked for c in inputs))
-rt=openpyxl.load_workbook(SP+'brand371/rt39/out/v39.xlsx')
+rt=openpyxl.load_workbook(SP+'rt/out/tracker.xlsx')
 flag('Rb-3','Protection kept after LibreOffice round-trip',rt['Settings'].protection.sheet and all(rt['Settings'][c].protection.locked for c in lists) and not any(rt['Settings'][c].protection.locked for c in inputs))
 # ---------- lower/upper-case list values == dropdown values
-base='gst-v39/calc/F2_fuzz_ext.xlsx'
+base='gst-v34/calc/F2_fuzz_ext.xlsx'
 for name in ('LC','UC'):
     d=[]
     for s,cols in (('Income','GHIJ'),('Expenses','JKLMPR')):
@@ -103,13 +101,15 @@ for name in ('LC','UC'):
     flag(f'LC-{name}',f'600-row fuzz with list values in {"lower" if name=="LC" else "upper"} case: every auto cell and BAS figure identical',not d,d[:5])
 # ---------- error scan (excluding the deliberate input errors)
 errs=[]
-for f in glob.glob(SP+'e39/calc*/*.xlsx')+glob.glob(SP+'ath39/calc/*.xlsx'):
+for f in glob.glob(SP+'e39/calc*/*.xlsx')+glob.glob(SP+'ath/calc/*.xlsx'):
     wb=openpyxl.load_workbook(f,data_only=True); wf=openpyxl.load_workbook(f)
     for ws in wb:
         for row in ws.iter_rows():
             for c in row:
                 if isinstance(c.value,str) and (c.value[:1]=='#' and c.value[1:4] in ('VAL','REF','NAM','DIV','N/A','NUM','NUL') or c.value.startswith('Err:')):
                     fv=wf[ws.title][c.coordinate].value
+                    # D1 files: the turnover total (B25/C25) and the header (A3) show the deliberately pasted error; Checks counts it
+                    if f.split('/')[-1].startswith('d1_') and (ws.title,c.coordinate) in (('BAS Summary','B25'),('BAS Summary','C25'),('BAS Summary','A3')): continue
                     if isinstance(fv,str) and fv.startswith('=') and not fv.startswith('=#'): errs.append((f.split('/')[-1],ws.title,c.coordinate,c.value))
 print('formula errors',len(errs),errs[:5])
 print('RESULT',sum(ok for _,ok in res),'/',len(res))
