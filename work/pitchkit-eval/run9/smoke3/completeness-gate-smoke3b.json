@@ -1,0 +1,196 @@
+{
+ "PK-03": {
+  "stage": "round2",
+  "factsPlanned": 24,
+  "leftOut": 6,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [
+   {
+    "id": "f13",
+    "criterionId": "C2",
+    "fact": "like 15 of them"
+   },
+   {
+    "id": "f1",
+    "criterionId": "C2",
+    "fact": "ok so I've been at the state health dept for ages"
+   }
+  ],
+  "removedClaims": 4,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 58,
+    "engineLimit": 250,
+    "caseLimit": 250,
+    "pct": 23.2,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C2",
+    "words": 91,
+    "engineLimit": 250,
+    "caseLimit": 250,
+    "pct": 36.4,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C3",
+    "words": 89,
+    "engineLimit": 250,
+    "caseLimit": 250,
+    "pct": 35.6,
+    "status": "thin",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-04": {
+  "stage": "round2",
+  "factsPlanned": 19,
+  "leftOut": 2,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [],
+  "removedClaims": 2,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 93,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 31.0,
+    "status": "complete",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C2",
+    "words": 37,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 12.3,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 25,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 8.3,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C4",
+    "words": 38,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 12.7,
+    "status": "thin",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": true
+ },
+ "PK-25": {
+  "stage": "round2",
+  "factsPlanned": 10,
+  "leftOut": 3,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [],
+  "removedClaims": 2,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 143,
+    "engineLimit": 1200,
+    "caseLimit": 1200,
+    "pct": 11.9,
+    "status": "thin",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": true
+ },
+ "PK-04-skip": {
+  "stage": "round2",
+  "factsPlanned": 17,
+  "leftOut": 3,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [],
+  "removedClaims": 1,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 76,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 25.3,
+    "status": "complete",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C2",
+    "words": 21,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 7.0,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 31,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 10.3,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C4",
+    "words": 18,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 6.0,
+    "status": "thin",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": true
+ },
+ "PK-25-skip": {
+  "stage": "round2",
+  "factsPlanned": 6,
+  "leftOut": 3,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [
+   {
+    "id": "f3",
+    "criterionId": "c3",
+    "fact": "Did industry info sessions"
+   }
+  ],
+  "removedClaims": 0,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 100,
+    "engineLimit": 1200,
+    "caseLimit": 1200,
+    "pct": 8.3,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ }
+}

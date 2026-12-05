@@ -1,0 +1,331 @@
+{
+ "PK-03": {
+  "stage": "round1",
+  "factsPlanned": 26,
+  "leftOut": 4,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [
+   {
+    "id": "f1",
+    "criterionId": "C2",
+    "fact": "ok so I've been at the state health dept for ages"
+   },
+   {
+    "id": "f5",
+    "criterionId": "C2",
+    "fact": "my manager says they're good"
+   },
+   {
+    "id": "f13",
+    "criterionId": "C2",
+    "fact": "like 15 of them"
+   },
+   {
+    "id": "qtb_feedback-f26",
+    "criterionId": "C2",
+    "fact": "None were sent back for rewrite"
+   }
+  ],
+  "removedClaims": 7,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 59,
+    "engineLimit": 250,
+    "caseLimit": 250,
+    "pct": 23.6,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C2",
+    "words": 73,
+    "engineLimit": 250,
+    "caseLimit": 250,
+    "pct": 29.2,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C3",
+    "words": 79,
+    "engineLimit": 250,
+    "caseLimit": 250,
+    "pct": 31.6,
+    "status": "complete",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-04": {
+  "stage": "round2",
+  "factsPlanned": 18,
+  "leftOut": 4,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [
+   {
+    "id": "scope_change-f13",
+    "criterionId": "C1",
+    "fact": "got exec approval for the delay rather than cut testing"
+   }
+  ],
+  "removedClaims": 3,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 77,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 25.7,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C2",
+    "words": 45,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 15.0,
+    "status": "complete",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 41,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 13.7,
+    "status": "complete",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C4",
+    "words": 65,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 21.7,
+    "status": "complete",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-08": {
+  "stage": "round2",
+  "factsPlanned": 8,
+  "leftOut": 3,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [],
+  "removedClaims": 3,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "pitch",
+    "words": 118,
+    "engineLimit": 400,
+    "caseLimit": 400,
+    "pct": 29.5,
+    "status": "complete",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": true
+ },
+ "PK-21": {
+  "stage": "round2",
+  "factsPlanned": 15,
+  "leftOut": 0,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [
+   {
+    "id": "f1",
+    "criterionId": "C1",
+    "fact": "yrs research officer at a homelessness peak body (VIC)"
+   }
+  ],
+  "removedClaims": 3,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 65,
+    "engineLimit": 400,
+    "caseLimit": 400,
+    "pct": 16.2,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C2",
+    "words": 45,
+    "engineLimit": 400,
+    "caseLimit": 400,
+    "pct": 11.2,
+    "status": "complete",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 56,
+    "engineLimit": 400,
+    "caseLimit": 400,
+    "pct": 14.0,
+    "status": "complete",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-22": {
+  "stage": "round2",
+  "factsPlanned": 13,
+  "leftOut": 0,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [],
+  "removedClaims": 0,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 192,
+    "engineLimit": 600,
+    "caseLimit": 600,
+    "pct": 32.0,
+    "status": "complete",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": true
+ },
+ "PK-25": {
+  "stage": "round2",
+  "factsPlanned": 10,
+  "leftOut": 3,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [
+   {
+    "id": "fruit_fly_result-f6",
+    "criterionId": "c2",
+    "fact": "it went to the response team"
+   },
+   {
+    "id": "f3",
+    "criterionId": "c3",
+    "fact": "Did industry info sessions"
+   },
+   {
+    "id": "r2-1-f10",
+    "criterionId": "c3",
+    "fact": "Importers asked for the session slides"
+   },
+   {
+    "id": "r2-1-f11",
+    "criterionId": "c3",
+    "fact": "and 2 freight forwarders asked me to run sessions for their staff"
+   }
+  ],
+  "removedClaims": 5,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 82,
+    "engineLimit": 1200,
+    "caseLimit": 1200,
+    "pct": 6.8,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-04-skip": {
+  "stage": "round2",
+  "factsPlanned": 17,
+  "leftOut": 3,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [
+   {
+    "id": "scope_change-f13",
+    "criterionId": "C1",
+    "fact": "got exec approval for the delay rather than cut testing"
+   }
+  ],
+  "removedClaims": 6,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "C1",
+    "words": 85,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 28.3,
+    "status": "thin",
+    "under50_with_unused": true
+   },
+   {
+    "criterionId": "C2",
+    "words": 17,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 5.7,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C3",
+    "words": 26,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 8.7,
+    "status": "thin",
+    "under50_with_unused": false
+   },
+   {
+    "criterionId": "C4",
+    "words": 18,
+    "engineLimit": 300,
+    "caseLimit": 300,
+    "pct": 6.0,
+    "status": "thin",
+    "under50_with_unused": false
+   }
+  ],
+  "gatePass": false
+ },
+ "PK-25-skip": {
+  "stage": "round2",
+  "factsPlanned": 7,
+  "leftOut": 2,
+  "leftOutInvalid": [],
+  "unusedPlannedFacts": [
+   {
+    "id": "fruit_fly_result-f5",
+    "criterionId": "c2",
+    "fact": "I don't know what happened after I reported it"
+   },
+   {
+    "id": "f3",
+    "criterionId": "c3",
+    "fact": "Did industry info sessions"
+   }
+  ],
+  "removedClaims": 3,
+  "duplicatedEventFlags": [],
+  "responses": [
+   {
+    "criterionId": "letter",
+    "words": 72,
+    "engineLimit": 1200,
+    "caseLimit": 1200,
+    "pct": 6.0,
+    "status": "thin",
+    "under50_with_unused": true
+   }
+  ],
+  "gatePass": false
+ }
+}
