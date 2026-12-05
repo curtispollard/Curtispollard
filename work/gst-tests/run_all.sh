@@ -7,7 +7,7 @@
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="$(cd "$HERE/.." && pwd)"
-export GST_TRACKER="$(realpath "${1:-$WORK/store-assets/for-curtis/Sole-Trader GST & BAS Tracker FY2026-27 v3.11.xlsx}")"
+export GST_TRACKER="$(realpath "${1:-$WORK/store-assets/for-curtis/Sole-Trader GST & BAS Tracker FY2026-27 v3.12.xlsx}")"
 export GST_RUN="$HERE/run"
 rm -rf "$GST_RUN"; mkdir -p "$GST_RUN"/{gst-v34/out,gst-v34/calc,e39/in,e39/calc,ath/in,ath/calc,rt/out}
 echo "Tracker: $GST_TRACKER"; md5sum "$GST_TRACKER"
@@ -21,6 +21,7 @@ python3 "$WORK/gst-v34/scripts/build_tests.py" >/dev/null
 python3 "$WORK/e39/scripts/build_e.py" >/dev/null
 python3 "$HERE/scripts/build_v310.py" >/dev/null
 python3 "$HERE/scripts/build_v311.py" >/dev/null
+python3 "$HERE/scripts/build_v312.py" >/dev/null
 set +e
 calc 2026-12-02 "$GST_RUN/gst-v34/calc" "$GST_RUN"/gst-v34/out/*.xlsx
 calc 2026-12-02 "$GST_RUN/e39/calc" "$GST_RUN"/e39/in/*.xlsx
@@ -33,3 +34,4 @@ python3 "$WORK/gst-v34/scripts/check.py" > "$GST_RUN/check_v34.txt"; grep -E "FA
 python3 "$WORK/e39/scripts/check_e.py"   > "$GST_RUN/check_e39.txt"; grep -E "FAIL|RESULT|formula errors" "$GST_RUN/check_e39.txt"
 python3 "$HERE/scripts/check_v310.py"    > "$GST_RUN/check_v310.txt"; grep -E "FAIL|RESULT" "$GST_RUN/check_v310.txt"
 python3 "$HERE/scripts/check_v311.py"    > "$GST_RUN/check_v311.txt"; grep -E "FAIL|RESULT" "$GST_RUN/check_v311.txt"
+python3 "$HERE/scripts/check_v312.py"    > "$GST_RUN/check_v312.txt"; grep -E "FAIL|RESULT" "$GST_RUN/check_v312.txt"
