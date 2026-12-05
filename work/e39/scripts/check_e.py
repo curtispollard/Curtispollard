@@ -58,7 +58,7 @@ case('E14-tot','Only the clean rows reach the BAS; 23 error cells counted',[(A,B
 R1='e39/calc/E14r1.xlsx'; R2='e39/calc/E14r2.xlsx'
 case('E14-r1','Athena repro 1: #VALUE! date',[(R1,'Income','J5',MSG),(R1,B,'B8',0),(R1,B,'B11',0),(R1,B,'B29',1),(R1,B,'B33',1),(R1,B,'C33','Rows need attention: see the tabs')])
 case('E14-r2','Athena repro 2: invoice #N/A',[(R2,'Expenses','M5',MSG),(R2,B,'C12',0),(R2,B,'B29',1),(R2,B,'B33',1)])
-case('E14-lodged','Lodged on = #N/A',[('e39/calc/E14lodged.xlsx',B,'B29',1),('e39/calc/E14lodged.xlsx',B,'B19','Retype the Lodged on / Paid on date'),('e39/calc/E14lodged.xlsx','Cover','F12','Check the Lodged on and Paid on dates on BAS Summary')])
+case('E14-lodged','Lodged on = #N/A',[('e39/calc/E14lodged.xlsx',B,'B29',1),('e39/calc/E14lodged.xlsx',B,'B19','Retype the Lodged on / Paid on date'),('e39/calc/E14lodged.xlsx','Cover','F12','Check Settings and the Lodged on / Paid on dates')])  # v3.11 N9: wording only (Athena QA v3.10 N9), no tax figure changes, so no ATO rule applies; the message must also cover a Settings error
 # no error value in any formula cell of BAS Summary / Cover in the E14 files
 errs=[(f.split('/')[-1],s,c.coordinate) for f in ('E14all','E14r1','E14r2','E14lodged') for s in ('BAS Summary','Cover') for row in wbk(f'e39/calc/{f}.xlsx')[s].iter_rows() for c in row
       if isinstance(c.value,str) and (c.value[:1]=='#' or c.value.startswith('Err:')) and not (s=='BAS Summary' and c.row in (17,18))]
@@ -110,6 +110,13 @@ for f in glob.glob(SP+'e39/calc*/*.xlsx')+glob.glob(SP+'ath/calc/*.xlsx'):
                     fv=wf[ws.title][c.coordinate].value
                     # D1 files: the turnover total (B25/C25) and the header (A3) show the deliberately pasted error; Checks counts it
                     if f.split('/')[-1].startswith('d1_') and (ws.title,c.coordinate) in (('BAS Summary','B25'),('BAS Summary','C25'),('BAS Summary','A3')): continue
+                    # v11 files (v3.11 suite): the deliberately pasted Settings error shows in the cells that read it. Header A3 reads the
+                    # name/ABN/basis; the turnover total reads C46:C57; with "Registered for GST?" = #N/A the whole-dollar block (A38, rows
+                    # 39-41, G8, G39) reads GST_REG. Checks counts the pasted cell once and C33 names it (check_v311.py N12-2).
+                    fn=f.split('/')[-1]; cc=(ws.title,c.coordinate)
+                    if fn in ('v11_c5_err.xlsx','v11_c7_err.xlsx') and cc==('BAS Summary','A3'): continue
+                    if fn=='v11_err_and_text.xlsx' and cc in (('BAS Summary','B25'),('BAS Summary','C25')): continue
+                    if fn=='v11_c6_err.xlsx' and ws.title=='BAS Summary' and (c.coordinate in ('A3','G8','A38','G39') or (c.row in (39,40,41) and c.column_letter in 'BCDE')): continue
                     if isinstance(fv,str) and fv.startswith('=') and not fv.startswith('=#'): errs.append((f.split('/')[-1],ws.title,c.coordinate,c.value))
 print('formula errors',len(errs),errs[:5])
 print('RESULT',sum(ok for _,ok in res),'/',len(res))

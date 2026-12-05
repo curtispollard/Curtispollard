@@ -32,12 +32,13 @@ def s1(wb):
     return wb
 
 def load(): return openpyxl.load_workbook(SRC)
-os.makedirs(OUT, exist_ok=True)
-s1(load()).save(OUT + 's1.xlsx')                                   # Athena S1 baseline
-wb = load(); wb.save(OUT + 'd1_clean.xlsx')                          # clean file
-wb = load(); wb['Settings']['C57'] = '#N/A'; wb.save(OUT + 'd1_c57.xlsx')
-wb = load(); wb['BAS Summary']['B26'] = '#VALUE!'; wb.save(OUT + 'd1_b26.xlsx')
-wb = load(); wb['Settings']['C4'] = '#N/A'; wb.save(OUT + 'd1_c4.xlsx')
-wb = s1(load()); wb['Settings']['C57'] = '#N/A'; wb.save(OUT + 'd1_s1_c57.xlsx')   # labels must equal S1
-wb = load(); wb['Settings']['C50'] = '#DIV/0!'; wb['Settings']['C51'] = '#REF!'; wb['BAS Summary']['B26'] = '#NUM!'; wb.save(OUT + 'd1_multi.xlsx')
-print('built', sorted(os.listdir(OUT)))
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    s1(load()).save(OUT + 's1.xlsx')                                   # Athena S1 baseline
+    wb = load(); wb.save(OUT + 'd1_clean.xlsx')                          # clean file
+    wb = load(); wb['Settings']['C57'] = '#N/A'; wb.save(OUT + 'd1_c57.xlsx')
+    wb = load(); wb['BAS Summary']['B26'] = '#VALUE!'; wb.save(OUT + 'd1_b26.xlsx')
+    wb = load(); wb['Settings']['C4'] = '#N/A'; wb.save(OUT + 'd1_c4.xlsx')
+    wb = s1(load()); wb['Settings']['C57'] = '#N/A'; wb.save(OUT + 'd1_s1_c57.xlsx')   # labels must equal S1
+    wb = load(); wb['Settings']['C50'] = '#DIV/0!'; wb['Settings']['C51'] = '#REF!'; wb['BAS Summary']['B26'] = '#NUM!'; wb.save(OUT + 'd1_multi.xlsx')
+    print('built', sorted(os.listdir(OUT)))

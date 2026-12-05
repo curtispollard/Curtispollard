@@ -65,7 +65,7 @@ case(34, 'Year-end', '30 Jun 2027 23:30; 1 Jul 2027; 30 Jun 2026', [(A,I,'I19','
 case(35, 'Blank / bad rows', 'Blank, no date, text amount, no treatment', [(A,I,'J25',''),(A,I,'J22','Add a date'),(A,I,'J23','Amount is not a number'),(A,I,'J24','Pick GST treatment'),(A,B,'B33',10)])
 case(36, 'Due dates', 'Q1 to Q4', [(A,B,'B7',D(2026,10,28)),(A,B,'C7',D(2027,3,1)),(A,B,'D7',D(2027,4,28)),(A,B,'E7',D(2027,7,28))])
 case(37, 'Online concession', 'Self-lodger online dates', [(A,'Settings','F16',D(2026,11,11)),(A,'Settings','F17','No extra time (already extended)'),(A,'Settings','F18',D(2027,5,12)),(A,'Settings','F19',D(2027,8,11))])
-case(38, 'Status', 'As at 1 Dec 2026', [(A,B,'B19','Due date passed'),(A,B,'C19','Upcoming')])
+case(38, 'Status', 'As at 2 Dec 2026', [(A,B,'B19','Due date passed'),(A,B,'C19','Upcoming')])
 case(39, 'PAYG (out of scope)', 'Disclosed, not calculated', [(A,B,'C22',('contains','PAYG')),(A,'Start Here','B43',('startswith','PAYG instalments'))])
 case(40, 'Not registered', 'Taxable sales; $1,210 purchase no invoice', [('B1_unreg_under',I,'G5',0),('B1_unreg_under',I,'H5',6000),('B1_unreg_under',E,'J5',0),('B1_unreg_under',E,'M5','OK'),('B1_unreg_under',B,'B19','Not GST-registered: no GST to report')])
 case(41, '$75k test', 'Current 74,999.99', [('B1_unreg_under',B,'B25',74999.99),('B1_unreg_under',B,'D25','Over 80% of $75,000')])
