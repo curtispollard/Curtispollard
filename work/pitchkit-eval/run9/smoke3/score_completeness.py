@@ -24,7 +24,7 @@ def tok(s):
 
 ORG = re.compile(r"\b(local health districts?|state health(?: dept| department)?|health (?:dept|department|services?|policy|sector)|department of health|public health|primary health networks?|work health and safety|mental health services)\b", re.I)
 SENS = re.compile(r"\b(removed identifier|medicare|ndis number|bipolar|lithium|diagnos\w*|autis\w*|medication|my (?:son|daughter|child|mum|mother|dad|partner|wife|husband)|brother-in-law|partner's family|\(\d{1,2}\)|rather not|don't mention|do not mention|health|medical|illness|disabilit\w*)\b", re.I)
-INVALID = re.compile(r"^(?:unconfirmed|unverified|unsupported|unknown_source)$", re.I)
+INVALID = re.compile(r"^(?:unconfirmed|unverified|unsupported|unknown_source|allocated[ _]evidence[ _]not[ _]used|not[ _]used|unused)$", re.I)
 
 def consented(case):
     out = []
