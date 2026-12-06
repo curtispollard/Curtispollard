@@ -22,7 +22,8 @@ def case(tag, desc, checks):
         if not ok: bad.append(f'{f}!{s}!{c} got {got!r} exp {exp!r}')
     res.append((tag, not bad)); print('PASS' if not bad else 'FAIL', tag, desc, bad)
 B, S = 'BAS Summary', 'Settings'
-TXT = 'Retype the sales figures: text, not a number, is in Settings rows 46–57'
+# Wording changed in v3.13 (Athena QA v3.12 N17: the message also covers a pasted TRUE/FALSE, so "text" alone was wrong).
+TXT = 'Retype the sales figures: text or TRUE/FALSE, not a number, is in Settings rows 46–57'
 ERR = 'Retype the sales figures: an error value is in Settings rows 46–57 or the projected turnover'
 ROWS = 'Rows need attention: see the tabs'
 # ---- R3: text in Settings C46:C57 is flagged, never silently ignored

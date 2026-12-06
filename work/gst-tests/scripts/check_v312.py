@@ -27,8 +27,9 @@ def case(tag, desc, checks):
     res.append((tag, not bad)); print('PASS' if not bad else 'FAIL', tag, desc, bad)
 B, S, I, E = 'BAS Summary', 'Settings', 'Income', 'Expenses'
 AT = 'At or over $75,000: see the registration rule below (GST Act s23-5, s25-1)'
-RT = 'Retype the sales figures: text, not a number, is in '
-TXT_S = RT + 'Settings rows 46–57'                 # word for word the v3.11 message (check_v311.py R3-1)
+# Wording changed in v3.13 (Athena QA v3.12 N17: the message also covers a pasted TRUE/FALSE, so "text" alone was wrong).
+RT = 'Retype the sales figures: text or TRUE/FALSE, not a number, is in '
+TXT_S = RT + 'Settings rows 46–57'                 # same message as check_v311.py R3-1
 TXT_B = RT + 'the projected turnover (B26)'
 TXT_SB = RT + 'Settings rows 46–57 and the projected turnover (B26)'
 ROWS, CLEAR = 'Rows need attention: see the tabs', 'All clear'
