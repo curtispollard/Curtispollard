@@ -1,0 +1,122 @@
+# Checks the v3.16 fixes for Athena's QA of v3.15 (Fix 92, 8 Dec 2026) on the recalculated files (today = 2 Dec
+# 2026). Expected values are hand-worked here; nothing is read back from the sheet as an expectation.
+#   G   G10/G11 (BAS Summary rows 15-16) leave out a purchase whose GST credit is held back, exactly as 1B does
+#       (same claim quarter, Expenses P; same Expenses M conditions). A held-back purchase is counted once, in the
+#       quarter its credit is claimed. "_lodge" files are the file as it stood when that quarter was lodged (tax
+#       invoice not yet held); "_inv" files are the same purchase after its invoice arrived. G10/G11 amount = the
+#       GST-inclusive price (100% business use); credit = price / 11. No income, so 1A = 0 throughout.
+#   F   Print footer: "Version 3.16 · ..." on all 7 tabs that print with a footer (every tab but the Cover).
+#   V   Version 3.16 shown everywhere, version-history row and test-log row.
+#   C   Control: no #REF!, #VALUE!, #NAME? (or other error value) anywhere in the recalculated tracker.
+import openpyxl, os, re
+RUN = os.environ['GST_RUN'] + '/ath/calc/'
+C = {}
+def v(f, s, c):
+    if f not in C: C[f] = openpyxl.load_workbook(RUN + f + '.xlsx', data_only=True)
+    return C[f][s][c].value
+res = []
+def case(tag, desc, checks):
+    bad = []
+    for f, s, c, exp in checks:
+        got = v(f, s, c)
+        if isinstance(exp, (int, float)) and not isinstance(exp, bool):
+            ok = isinstance(got, (int, float)) and not isinstance(got, bool) and abs(got - exp) < 0.005
+        else:
+            ok = got == exp
+        if not ok: bad.append(f'{f}!{s}!{c} got {got!r} exp {exp!r}')
+    res.append((tag, not bad)); print('PASS' if not bad else 'FAIL', tag, desc, bad)
+def flag(tag, desc, ok, got=''):
+    res.append((tag, ok)); print('PASS' if ok else 'FAIL', tag, desc, '' if ok else got)
+B, E = 'BAS Summary', 'Expenses'
+def row(f, r, q1, q2, q3, q4):
+    return [(f, B, f'{c}{r}', x) for c, x in zip('BCDEF', (q1, q2, q3, q4, q1 + q2 + q3 + q4))]
+
+# ---- G1: held back when Q1 is lodged, invoice arrives in Q2
+f = 'v16_late_lodge'
+case('G1-1', 'Late invoice, at Q1 lodging: $1,100 bought 20 Aug 2026, no tax invoice: held back, so G11 0 and 1B 0 in every quarter (v3.15: G11 Q1 1,100)',
+     [(f, E, 'M5', 'Need tax invoice (over $82.50)'), (f, E, 'P5', 'Q1'), (f, B, 'B34', 100)]
+     + row(f, 16, 0, 0, 0, 0) + row(f, 15, 0, 0, 0, 0) + row(f, 12, 0, 0, 0, 0) + row(f, 11, 0, 0, 0, 0))
+f = 'v16_late_inv'
+case('G1-2', 'Late invoice, after it arrived 15 Oct 2026: G11 1,100 and credit 100 both in Q2, none in Q1; 1A 0',
+     [(f, E, 'M5', 'OK'), (f, E, 'P5', 'Q2')] + row(f, 16, 0, 1100, 0, 0) + row(f, 12, 0, 100, 0, 0)
+     + row(f, 15, 0, 0, 0, 0) + row(f, 11, 0, 0, 0, 0) + [(f, B, 'B34', 0)])
+got = (v('v16_late_lodge', B, 'B16') or 0) + (v('v16_late_inv', B, 'C16') or 0)
+flag('G1-3', 'Late invoice, as lodged: Q1 BAS G11 (at Q1 lodging) + Q2 BAS G11 (after the invoice) = 1,100, the price counted once (v3.15: 2,200)',
+     isinstance(got, (int, float)) and abs(got - 1100) < 0.005, got)
+# ---- G2: held back all year
+f = 'v16_held_all_year'
+case('G2', 'Held back all year: $550 bought 10 Feb 2027, tax invoice "No": in no quarter\'s G10, G11 or 1B; 1 issue, credit 50 held back (v3.15: G11 Q3 550)',
+     [(f, E, 'M5', 'Need tax invoice (over $82.50)'), (f, B, 'B32', 1), (f, B, 'B34', 50)]
+     + row(f, 16, 0, 0, 0, 0) + row(f, 15, 0, 0, 0, 0) + row(f, 12, 0, 0, 0, 0) + row(f, 11, 0, 0, 0, 0))
+# ---- G3: normal purchases
+f = 'v16_normal'
+case('G3', 'Normal: $330 on 5 Sep 2026 with its tax invoice + $66 on 6 Sep 2026 (under $82.50, no invoice needed): G11 Q1 396, 1B Q1 30 + 6 = 36, G10 0',
+     [(f, E, 'M5', 'OK'), (f, E, 'M6', 'OK'), (f, B, 'B34', 0)]
+     + row(f, 16, 396, 0, 0, 0) + row(f, 12, 36, 0, 0, 0) + row(f, 15, 0, 0, 0, 0) + row(f, 11, 0, 0, 0, 0))
+# ---- G4: capital, held back then invoiced
+f = 'v16_cap_lodge'
+case('G4-1', 'Capital, at Q2 lodging: $2,200 tool bought 3 Nov 2026, no tax invoice: G10 0 and 1B 0 in every quarter (v3.15: G10 Q2 2,200)',
+     row(f, 15, 0, 0, 0, 0) + row(f, 16, 0, 0, 0, 0) + row(f, 12, 0, 0, 0, 0) + [(f, B, 'B34', 200)])
+f = 'v16_cap_inv'
+case('G4-2', 'Capital, invoice received 10 Jan 2027: G10 2,200 and credit 200 both in Q3 only',
+     row(f, 15, 0, 0, 2200, 0) + row(f, 16, 0, 0, 0, 0) + row(f, 12, 0, 0, 200, 0))
+got = (v('v16_cap_lodge', B, 'C15') or 0) + (v('v16_cap_inv', B, 'D15') or 0)
+flag('G4-3', 'Capital, as lodged: Q2 BAS G10 (at Q2 lodging) + Q3 BAS G10 (after the invoice) = 2,200, counted once (v3.15: 4,400)',
+     isinstance(got, (int, float)) and abs(got - 2200) < 0.005, got)
+# ---- G5: everything in one file, end of year
+f = 'v16_mixed'
+case('G5', 'All in one file at year end: G10 0/0/2,200/0; G11 396/1,100/0/0 (the $550 still held back is left out); 1B 36/100/200/0; 1A 0; net GST -36/-100/-200/0',
+     row(f, 15, 0, 0, 2200, 0) + row(f, 16, 396, 1100, 0, 0) + row(f, 12, 36, 100, 200, 0)
+     + row(f, 11, 0, 0, 0, 0) + row(f, 13, -36, -100, -200, 0) + [(f, B, 'B34', 50), (f, B, 'B32', 1)])
+
+# ---- Formula and text, read from the tracker itself
+wb = openpyxl.load_workbook(os.environ['GST_TRACKER'])
+sh, rs, bs, cv = wb['Start Here'], wb['Rules & Sources'], wb['BAS Summary'], wb['Cover']
+M = ('Expenses!$M$5:$M$504,"<>Need tax invoice (over $82.50)",Expenses!$M$5:$M$504,"<>Invoice GST is more than 1/11 of '
+     'the amount",Expenses!$M$5:$M$504,"<>Car credit note*",Expenses!$M$5:$M$504,"<>Earlier-quarter*",'
+     'Expenses!$M$5:$M$504,"<>Pick*"')
+want = {f'{c}{r}': f'=SUMIFS(Expenses!$R$5:$R$504,Expenses!$P$5:$P$504,{c}$5,Expenses!$H$5:$H$504,{h},{M})'
+        for c in 'BCDE' for r, h in ((15, '"Yes"'), (16, '"<>Yes"'))}
+bad = {k: bs[k].value for k, w in want.items() if bs[k].value != w}
+same_1b = all(M in bs[f'{c}12'].value and f'Expenses!$P$5:$P$504,{c}$5' in bs[f'{c}12'].value for c in 'BCDE')
+flag('G-F', 'B15:E16 use the claim quarter (Expenses P) and exactly the 5 column M conditions of 1B (row 12)',
+     not bad and same_1b, bad)
+flag('G-N', 'G15 and G16: one-line note that held-back purchases are left out until the credit can be claimed, as in 1B',
+     all(str(bs[f'G{r}'].value).endswith('Held-back purchases (no tax invoice, or a row flagged in Checks) are left out '
+                                          'until the credit can be claimed, as in 1B, so they are counted once.')
+         for r in (15, 16)))
+# ---- F: print footer
+FOOT = ('Version 3.16 · Rules current to 1 Dec 2026 · Self-use tool, general information only · '
+        'Not a registered tax or BAS agent')
+TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
+for t in TABS:
+    ws = wb[t]
+    flag(f'F-{t}', f'{t}: print footer reads "Version 3.16 · ..."', ws.oddFooter.center.text == FOOT,
+         ws.oddFooter.center.text)
+others = [(ws.title, x) for ws in wb for hf in (ws.oddFooter, ws.evenFooter, ws.firstFooter, ws.oddHeader)
+          for x in (hf.left.text, hf.center.text, hf.right.text) if x and re.search(r'Version 3\.(?!16\b)', x)]
+flag('F-ALL', 'No header or footer on any tab shows another version', not others, others)
+# ---- V: version 3.16
+flag('V-1', 'Version 3.16 on the Cover (B7), Start Here (B3, B50), Rules & Sources edition line (A25) and test-log header',
+     cv['B7'].value == 'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v3.16'
+     and sh['B3'].value.startswith('Version 3.16  ·') and sh['B50'].value == 'FY2026-27 · Version 3.16 · Rules current to 1 December 2026'
+     and str(rs['A25'].value).startswith('Edition: Version 3.16, ')
+     and any(rs[f'B{r}'].value == 'v3.16 test log: hand-worked result (all PASS, recalculated 8 Dec 2026)' for r in range(50, 60)))
+def every_text(w):
+    for ws in w:
+        for rr in ws.iter_rows():
+            for c in rr:
+                if isinstance(c.value, str): yield ws.title, c.coordinate, c.value
+stale = [(s, c) for s, c, t in every_text(wb) if re.search(r'Version 3\.15\b|· v3\.15\b|v3\.15 test log', t)]
+flag('V-2', 'No "Version 3.15" / "v3.15" left on show anywhere', not stale, stale)
+flag('V-3', 'Version history: 3.16 (8 December 2026) above 3.15; V16 row in the test log, before "Random"',
+     rs['A30'].value == 'Version' and rs['A31'].value == '3.16' and rs['F31'].value == '8 December 2026'
+     and 'G10 and G11' in rs['B31'].value and 'B31:E31' in {str(r) for r in rs.merged_cells.ranges}
+     and rs['A32'].value == '3.15' and rs['F32'].value == '8 December 2026'
+     and str(rs[f'A{rs.max_row - 1}'].value).startswith('V16 ') and rs[f'A{rs.max_row}'].value == 'Random')
+# ---- C: control, recalculated tracker
+rt = openpyxl.load_workbook(os.environ['GST_RUN'] + '/rt/out/tracker.xlsx', data_only=True)
+ERR = ('#REF!', '#VALUE!', '#NAME?', '#DIV/0!', '#N/A', '#NUM!', '#NULL!', 'Err:')
+errs = [(s, c, t) for s, c, t in every_text(rt) if t.startswith(ERR)]
+flag('C', 'Control: the recalculated tracker has no #REF!, #VALUE!, #NAME? or other error values', not errs, errs[:10])
+print('RESULT', sum(ok for _, ok in res), '/', len(res))

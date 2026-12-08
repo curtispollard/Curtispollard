@@ -22,7 +22,9 @@ def case(tag, desc, checks):
 B = 'BAS Summary'
 # ---- S1 (registered, cash basis), recalculated with today = 2 Dec 2026
 lab = {'G1': (8, 3080, 6050, 1100), '1A': (11, 200, 560, 100), '1B': (12, 105, 6379, 0),
-       'G10': (15, 0, 69883, 0), 'G11': (16, 2035, -44, 30)}
+       'G10': (15, 0, 69883, 0), 'G11': (16, 1155, -44, 30)}
+# v3.16 (Athena QA of v3.15, Fix 92): G10/G11 leave out held-back purchases as 1B does. S1's $880 tools of 20 Sep
+# 2026 has no tax invoice (held back, the 1 issue below), so Q1 G11 = 1,100 + 55 = 1,155 (was 2,035 = 1,100 + 55 + 880).
 for name, (row, q1, q2, q3) in lab.items():
     case(f'S1-{name}', f'{name} Q1-Q3 hand-worked', [('s1', B, f'B{row}', q1), ('s1', B, f'C{row}', q2), ('s1', B, f'D{row}', q3)])
 case('S1-net', 'Net and result Q1/Q2', [('s1', B, 'B13', 95), ('s1', B, 'B14', 'Pay ATO'), ('s1', B, 'C13', -5819), ('s1', B, 'C14', 'Refund due')])

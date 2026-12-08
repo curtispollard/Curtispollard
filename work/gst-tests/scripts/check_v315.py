@@ -52,21 +52,29 @@ flag('C4', 'Income help line A2 tells the user: "Export (GST-free)": exported go
 # ---- C5: check.py case 28 description
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'gst-v34', 'scripts', 'check.py')).read()
 c28 = [l for l in src.splitlines() if l.startswith('case(28,')]
-flag('C5', 'check.py case 28 description says 2,965.36 (not 3,405.36); expected value 2,965.36',
-     len(c28) == 1 and 'tracker test log: 2,965.36)' in c28[0] and '3,405.36' not in c28[0]
-     and "(A,B,'B16',2965.36)" in c28[0], c28)
+# v3.16 (Athena QA of v3.15, Fix 92): G10/G11 leave out held-back purchases, so case 28 is now 2,877.36 (the $110
+# fuel row at 80% with no tax invoice leaves Q1 G11); description and expected value must still agree.
+flag('C5', 'check.py case 28 description and expected value agree: 2,877.36 since v3.16 (not 3,405.36 or 2,965.36)',
+     len(c28) == 1 and 'tracker test log: 2,877.36)' in c28[0] and '3,405.36' not in c28[0]
+     and "(A,B,'B16',2877.36)" in c28[0], c28)
 # ---- C6: version 3.15
-flag('C6-1', 'Version 3.15 on the Cover (B7), Start Here (B3, B50), Rules & Sources edition line (A25) and test-log header',
-     cv['B7'].value == 'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v3.15'
-     and sh['B3'].value.startswith('Version 3.15  ·') and sh['B50'].value == 'FY2026-27 · Version 3.15 · Rules current to 1 December 2026'
-     and str(rs['A25'].value).startswith('Edition: Version 3.15, ')
-     and any(rs[f'B{r}'].value == 'v3.15 test log: hand-worked result (all PASS, recalculated 8 Dec 2026)' for r in range(50, 60)))
+# v3.16 (Athena QA of v3.15, Fix 92): the shown version moves on, so C6-1 accepts 3.15 or later in the same places
+# and formats (check_v316.py asserts 3.16 exactly), and C6-3 finds the 3.15 history row wherever it now sits.
+def shown(pat, t):
+    m = re.fullmatch(pat, t or '')
+    return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 15)
+flag('C6-1', 'Version 3.15 or later on the Cover (B7), Start Here (B3, B50), Rules & Sources edition line (A25) and test-log header',
+     shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value)
+     and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value) and shown(r'FY2026-27 · Version (3\.\d+) · Rules current to 1 December 2026', sh['B50'].value)
+     and shown(r'Edition: Version (3\.\d+), .*', str(rs['A25'].value))
+     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated 8 Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 62)))
 stale = [(s, c) for s, c, t in every_text(wb) if re.search(r'Version 3\.14\b|· v3\.14\b|v3\.14 test log', t)]
 flag('C6-2', 'No "Version 3.14" / "v3.14" left on show anywhere', not stale, stale)
-flag('C6-3', 'Version history: 3.15 (8 December 2026) above 3.14 (7 December 2026); V15 row in the test log',
-     rs['A30'].value == 'Version' and rs['A31'].value == '3.15' and rs['F31'].value == '8 December 2026'
-     and 's29-70(1)(c)' in rs['B31'].value and 'B31:E31' in {str(r) for r in rs.merged_cells.ranges}
-     and rs['A32'].value == '3.14' and rs['F32'].value == '7 December 2026'
+h15 = [r for r in range(31, 45) if rs[f'A{r}'].value == '3.15']
+flag('C6-3', 'Version history: 3.15 (8 December 2026) directly above 3.14 (7 December 2026); V15 row in the test log',
+     rs['A30'].value == 'Version' and len(h15) == 1 and rs[f'F{h15[0]}'].value == '8 December 2026'
+     and 's29-70(1)(c)' in rs[f'B{h15[0]}'].value and f'B{h15[0]}:E{h15[0]}' in {str(r) for r in rs.merged_cells.ranges}
+     and rs[f'A{h15[0] + 1}'].value == '3.14' and rs[f'F{h15[0] + 1}'].value == '7 December 2026'
      and any(str(rs[f'A{r}'].value).startswith('V15 ') for r in range(55, rs.max_row + 1))
      and rs[f'A{rs.max_row}'].value == 'Random')
 # ---- C7: control, recalculated tracker
