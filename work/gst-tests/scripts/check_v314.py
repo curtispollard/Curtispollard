@@ -58,22 +58,25 @@ sh, rs, bs, cv = wb['Start Here'], wb['Rules & Sources'], wb['BAS Summary'], wb[
 def flag(tag, desc, ok): res.append((tag, ok)); print('PASS' if ok else 'FAIL', tag, desc)
 flag('F3-1', 'Start Here B24: tax invoices over $82.50 kept, and a tax invoice of $1,000 or more must also show the buyer\'s identity or ABN',
      sh['B24'].value == "☐  Tax invoices kept for every purchase over $82.50 (incl. GST) you claim GST on. A tax invoice of $1,000 or more (incl. GST) must also show the buyer's identity or ABN.")
+# Citation changed in v3.15 (Tax & Compliance review of v3.14: cite s29-70(1)(c) from the Act; GSTR 2013/1 dropped as
+# not verifiable). check_v315.py asserts the new C24:E24; here the rule text, row layout and "As at" date still hold.
 INV = ('Tax invoice of $1,000 or more',
        "A tax invoice with a total price of $1,000 or more (incl. GST) must also show the buyer's identity or ABN",
-       'GST Act s29-70(1); GSTR 2013/1', 'ATO: Tax invoices',
-       'https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/tax-invoices',
+       'GST Act s29-70(1)(c)', 'A New Tax System (Goods and Services Tax) Act 1999',
+       'https://www.legislation.gov.au/C2004A00446/latest/text',
        '7 December 2026')
 flag('F3-2', 'Rules & Sources row 24: the $1,000 rule with law, ATO source, URL and "As at" 7 December 2026, in the same format as row 23; edition line follows (row 25)',
      tuple(rs[f'{c}24'].value for c in 'ABCDEF') == INV and rs['A23'].value == 'Taxi and ride-share drivers'
      and rs['A4'].value == 'Rule' and rs['F4'].value == 'As at'
      and all(list(rs[f'{c}24']._style) == list(rs[f'{c}23']._style) for c in 'ABCDEF')
-     and str(rs['A25'].value).startswith('Edition: Version 3.14,')
-     and str(rs['A26'].value).startswith('About this workbook.') and rs['A30'].value == 'Version' and rs['A31'].value == '3.14')
+     and str(rs['A25'].value).startswith('Edition: Version 3.1')
+     and str(rs['A26'].value).startswith('About this workbook.') and rs['A30'].value == 'Version'
+     and '3.14' in [rs[f'A{r}'].value for r in range(31, 34)])
 flag('F-NOTES', 'Notes: G2 is the free-on-board value (G44); G10/G11 use the claim quarter, column P (G15, G16); disclaimer moved to A47 and names G2 and G3',
-     'free-on-board (FOB) value of exports' in str(bs['G44'].value) and bs['A44'].value.startswith('G2 ')
+     'free-on-board (FOB) value' in str(bs['G44'].value) and bs['A44'].value.startswith('G2 ')
      and bs['A45'].value.startswith('G3 ') and all('claimed in (Expenses column P)' in str(bs[c].value) for c in ('G15', 'G16'))
      and 'A47:G49' in {str(r) for r in bs.merged_cells.ranges} and '(with G2, G3, G10 and G11 for reference)' in bs['A47'].value)
-flag('VER', 'Version 3.14 on the Cover, Start Here (B3, B50) and Rules & Sources',
-     cv['B7'].value.endswith('v3.14') and 'Version 3.14' in sh['B3'].value and 'Version 3.14' in sh['B50'].value
-     and 'Version 3.14' in str(rs['A25'].value))
+# From v3.15 the shown version is checked in check_v315.py; here: 3.14 is in the version history with its date.
+flag('VER', 'Version 3.14 in the Rules & Sources version history (7 December 2026)',
+     any(rs[f'A{r}'].value == '3.14' and rs[f'F{r}'].value == '7 December 2026' for r in range(31, 34)))
 print('RESULT', sum(ok for _, ok in res), '/', len(res))

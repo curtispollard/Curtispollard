@@ -57,7 +57,7 @@ case(26, 'G10 (E2)', 'Car $91,242.80 50%', [(A,B,'D15',34941.5),(A,E,'R15',34941
 case(27, 'G10', 'Capital tool $5,500', [(A,B,'B15',5500)])
 # v3.14 (T&C audit fix 2): G10/G11 now sit in the claim quarter (Expenses P), like 1B. The E12 late-tax-invoice row
 # ($440, 20 Sep 2026, invoice received 5 Nov 2026) moves from Q1 to Q2, so Q1 G11 = 3,405.36 - 440 = 2,965.36 (was 3,405.36).
-case(28, 'G11', 'Q1 non-capital purchases (business share since v3.5; tracker test log: 3,405.36)', [(A,B,'B16',2965.36)])
+case(28, 'G11', 'Q1 non-capital purchases (business share since v3.5; tracker test log: 2,965.36)', [(A,B,'B16',2965.36)])
 case(29, 'Q1 BAS', 'All Q1 rows', [(A,B,'B8',5350),(A,B,'B11',100),(A,B,'B12',716.30),(A,B,'B39',5350),(A,B,'B40',100),(A,B,'B41',716)])
 case(30, 'Q2 BAS (E3)', 'Refund -$220 of a Q1 sale', [(A,B,'C8',2532.55),(A,B,'C11',223.87),(A,B,'C12',6413.00),(A,B,'C13',-6189.13)])
 case(31, 'Q3 BAS (E1+E3)', 'Credit note -$110 + car', [(A,B,'D11',310.00),(A,B,'D12',3184.00),(A,B,'D13',-2874.00)])
