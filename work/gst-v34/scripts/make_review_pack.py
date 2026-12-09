@@ -67,7 +67,7 @@ W = landscape(A4)[0] - 24 * mm
 
 # ---- 1. One-page summary -------------------------------------------------------------------------------------------
 story += [P(f'Fair Go tracker v{VER}: tax agent review pack', H1),
-          P(f'Sole-Trader GST &amp; BAS Tracker FY2026-27, version {VER} (8 December 2026), rules current to 1 December 2026. '
+          P(f'Sole-Trader GST &amp; BAS Tracker FY2026-27, version {VER} (8 December 2026), rules current to 7 December 2026 (Rules &amp; Sources rows are dated 1, 2 and 7 December 2026). '
             f'Please review and tick the five questions on the last page by <b>{REPLY_BY}</b>. This pack replaces the v3.9 '
             '"Tax office pages to check" sheet: the source list is now the tracker\'s own Rules &amp; Sources tab (page 2), '
             'with a tick box per rule.', B),
@@ -124,7 +124,7 @@ story += [P('Three worked cases with the BAS figures', H1),
 c1 = [['Label', 'Q2 figure', 'How it is made up'],
       ['G1', '7,645.00 → 7,645', 'Six taxable sales 660 + 1,650 + 880 + 3,300 + 660 + 495. The $2,000 owner transfer is "Not reportable".'],
       ['1A', '695.00 → 695', '1/11 of each taxable sale.'],
-      ['1B', '721.30 → 721', 'Turf 110; fuel 98.45 × 80% = 7.16; phone 65 × 70% = 4.14; ride-on mower 500; insurance premium 95 '
+      ['1B', '721.30 → 721', 'Turf 110; fuel 1/11 of 98.45 × 80% = 7.16; phone 1/11 of 65 × 70% = 4.14; ride-on mower 500; insurance premium 95 '
        '(stamp duty 94.05 on a GST-free line); software 5. No credit: bank fee (input-taxed), mulch from an unregistered '
        'seller, and $110 fuel with no tax invoice (credit 8 held back).'],
       ['Net', '−26.30', 'Refund due. Lodge by Mon 1 Mar 2027 (no online extension for Q2). G10 would show the mower, 5,500.']]
@@ -132,7 +132,7 @@ c2 = [['Label', 'Q1 figure', 'How it is made up'],
       ['G1', '7,850.00 → 7,850', 'Taxable 2,200 + 1,320 + 1,650 + 880 = 6,050, plus a 1,800 brand guide for a New Zealand client '
        'entered as "GST-free" (exported service, so G3 1,800; G2 0).'],
       ['1A', '550.00 → 550', '1/11 of 6,050.'],
-      ['1B', '313.40 → 313', 'Software 6; stationery 12; laptop 250 (capital); phone 99 × 60% = 5.40; desk hire 40. Bank fee '
+      ['1B', '313.40 → 313', 'Software 6; stationery 12; laptop 250 (capital); phone 1/11 of 99 × 60% = 5.40; desk hire 40. Bank fee '
        'input-taxed (0). $385 of proof prints with no tax invoice: credit 35 held back and flagged in Checks (1 issue).'],
       ['Net', '236.60', 'Pay ATO; "Keep aside" shows 236.60. Due Wed 28 Oct 2026 (Wed 11 Nov 2026 if self-lodged online).'],
       ['G10 / G11', '2,750.00 / 707.40', 'G11 = 66 + 132 + 59.40 + 10 + 440; the held-back $385 is left out of G11 until '
@@ -154,7 +154,7 @@ story += [P('Case 1. Saltbush Garden Care, Q2 (the tracker\'s Example tab): land
                         grid(c3, [30 * mm] + [26 * mm] * 4, extra=[('ALIGN', (1, 1), (-1, -1), 'RIGHT')])]),
           PageBreak()]
 
-# ---- 4. Independent checks -----------------------------------------------------------------------------------------
+# ---- 4. Checks already done (internal) -----------------------------------------------------------------------------------------
 tests = [['Suite (re-runnable: bash work/gst-tests/run_all.sh)', 'What it covers', 'Result on v3.16'],
          ['Original audit cases (check.py)', 'GST basics, rounding, tax invoices, private use, cars, G10/G11, quarterly BAS, '
           'adjustments, due dates, status, not registered, $75,000 test, keep aside, Example tab; 600-row random cross-check', '47 / 47'],
@@ -169,18 +169,21 @@ tests = [['Suite (re-runnable: bash work/gst-tests/run_all.sh)', 'What it covers
          ['v3.16 suite', 'Held-back purchases left out of G10/G11 until claimable; version footer on every tab', '23 / 23'],
          [P('<b>Total automated tests</b>', SM), '', P('<b>219 / 219 PASS</b>', SM)]]
 reviews = [
-    ('Athena QA (independent quality reviews, v3.9 to v3.15)', 'Cold-use scenarios for Q1 and Q2 hand-worked and matched; '
+    ('Athena QA (internal automated review by a separate AI review agent, v3.9 to v3.15)', 'Cold-use scenarios for Q1 and Q2 hand-worked and matched; '
      'free-text and pasted-value cases (E12); error-value repros (E14); the cover "Next due" card; each round\'s findings '
      'were fixed in the next version (v3.10 to v3.13) and are now in the test suites above.'),
-    ('Tax & Compliance audits (independent of the builder)', 'v3.6 sign-off: 29 scenario cases (T1–T7, incl. negative 1B, '
+    ('Tax & Compliance audits (internal automated review by a separate AI review agent)', 'v3.6 sign-off: 29 scenario cases (T1–T7, incl. negative 1B, '
      'credit-note and car-limit adjustments) and a 500-row random cross-check against its own Decimal model, 0 differences. '
-     'v3.13 independent audit scripts: 95/100. v3.14 review: formulas correct, 186/186; notes-only fixes (G2/G3 notes, '
+     'v3.13 audit scripts: 95/100. v3.14 review: formulas correct, 186/186; notes-only fixes (G2/G3 notes, '
      's29-70(1)(c) citation) made in v3.15.'),
-    ('Random cross-checks', 'Two 600-row random files (300 sales + 300 purchases each) against an independent calculation: '
+    ('Random cross-checks', 'Two 600-row random files (300 sales + 300 purchases each) against a separately written calculation: '
      '0 differences.'),
-    ('What none of these is', 'None of the reviewers is a registered tax or BAS agent. Legislation was read from '
-     'legislation.gov.au; ATO pages from search-result text only. That is why we are asking you.')]
-story += [P('Independent checks already done', H1),
+    ('What none of these is', 'These are internal automated reviews by separate AI review agents, plus the automated test '
+     'suite below. None is independent, and none is by a registered tax or BAS agent. Legislation was read from '
+     'legislation.gov.au; ATO pages from search-result text only. Your check is the independent one.')]
+story += [P('Checks already done (internal)', H1),
+          P('Internal automated reviews by separate AI review agents, plus the automated test suite. Your review is the '
+            'independent check.', NOTE), Spacer(1, 3),
           grid([['Check', 'What was done']] + [[P(f'<b>{a}</b>', SM), b] for a, b in reviews], [70 * mm, W - 70 * mm]),
           P('Automated tests (LibreOffice recalculation with a fixed "today"; run on the shipped v3.16 file, 8 Dec 2026)', H2),
           grid(tests, [70 * mm, W - 100 * mm, 30 * mm], extra=[('ALIGN', (2, 1), (2, -1), 'CENTER')]),

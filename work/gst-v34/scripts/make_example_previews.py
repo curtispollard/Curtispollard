@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.normpath(os.path.join(HERE, '..', '..', 'store-assets', 'for-curtis')) + os.sep
 SRC = DIR + f'Sole-Trader GST & BAS Tracker FY2026-27 v{VERSION}.xlsx'
 WIDTH = 1600
+NOTES = {'expenses': 'Note: GST credits total $348.40, less $35.00 held back pending a tax invoice (the $385 proof prints) = 1B $313.40.'}
 FONT = '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
 for tool in ('soffice', 'pdftoppm', 'pdftotext', 'faketime'):
     if not shutil.which(tool): sys.exit(f'missing tool: {tool}')
@@ -110,7 +111,7 @@ def first_page(title):
         if t.stdout.lstrip().startswith(title): return n
         n += 1
 
-def finish(png):
+def finish(png, note=None):
     im = Image.open(png).convert('RGB')
     bg = Image.new('RGB', im.size, (255, 255, 255))
     box = ImageChops.difference(im, bg).getbbox()
@@ -126,6 +127,12 @@ def finish(png):
     f = ImageFont.truetype(FONT, 30)
     dr.text((24, (band - 10) // 2), 'EXAMPLE DATA  ·  fictional business and figures, to show how the tracker works',
             font=f, fill=(24, 58, 47), anchor='lm')
+    if note:  # explanatory strip under the sheet
+        f2 = ImageFont.truetype(FONT, 26)
+        strip = Image.new('RGB', (WIDTH, 70), (244, 239, 228))
+        ImageDraw.Draw(strip).text((24, 35), note, font=f2, fill=(24, 58, 47), anchor='lm')
+        full = Image.new('RGB', (WIDTH, out.height + 70), (255, 255, 255))
+        full.paste(out, (0, 0)); full.paste(strip, (0, out.height)); out = full
     out.save(png, optimize=True)
 
 for name, title in (('cover', 'Sole-Trader GST & BAS Tracker'), ('bas-summary', 'BAS Summary'),
@@ -133,6 +140,6 @@ for name, title in (('cover', 'Sole-Trader GST & BAS Tracker'), ('bas-summary', 
     p = str(first_page(title))
     out = f'{DIR}preview-v{VERSION}-{name}'
     subprocess.run(['pdftoppm', '-r', '220', '-png', '-singlefile', '-f', p, '-l', p, pdf, out], check=True)
-    finish(out + '.png')
+    finish(out + '.png', NOTES.get(name))
     print('saved', out + '.png')
 shutil.rmtree(tmp)
