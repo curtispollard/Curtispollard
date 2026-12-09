@@ -2,7 +2,7 @@
 # a registered tax or BAS agent opens each source, ticks each rule, and signs). Reads the Rules & Sources tab from the
 # shipped tracker (read-only) and writes:
 #   work/store-assets/for-curtis/Fair Go tracker v<VER> - tax agent review pack.pdf
-#   python3 work/gst-v34/scripts/make_review_pack.py 3.16
+#   python3 work/gst-v34/scripts/make_review_pack.py 3.17
 # Worked example figures: case 1 = the Example tab (check.py case 47), case 2 = the example data in the Payhip previews
 # (make_example_previews.py, recalculated by LibreOffice), case 3 = the v3.16 late-invoice tests (check_v316 G1-G5).
 import hashlib, os, sys, openpyxl
@@ -15,7 +15,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
 
-VER = sys.argv[1] if len(sys.argv) > 1 else '3.16'
+VER = sys.argv[1] if len(sys.argv) > 1 else '3.17'
+BUILT = {'3.16': '8 December 2026', '3.17': '9 December 2026'}[VER]   # the version's build date (Rules & Sources history)
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.normpath(os.path.join(HERE, '..', '..', 'store-assets', 'for-curtis')) + os.sep
 SRC = DIR + f'Sole-Trader GST & BAS Tracker FY2026-27 v{VER}.xlsx'
@@ -67,7 +68,7 @@ W = landscape(A4)[0] - 24 * mm
 
 # ---- 1. One-page summary -------------------------------------------------------------------------------------------
 story += [P(f'Fair Go tracker v{VER}: tax agent review pack', H1),
-          P(f'Sole-Trader GST &amp; BAS Tracker FY2026-27, version {VER} (8 December 2026), rules current to 7 December 2026 (Rules &amp; Sources rows are dated 1, 2 and 7 December 2026). '
+          P(f'Sole-Trader GST &amp; BAS Tracker FY2026-27, version {VER} ({BUILT}), rules current to 7 December 2026 (Rules &amp; Sources rows are dated 1, 2 and 7 December 2026). '
             f'Please review and tick the five questions on the last page by <b>{REPLY_BY}</b>. This pack replaces the v3.9 '
             '"Tax office pages to check" sheet: the source list is now the tracker\'s own Rules &amp; Sources tab (page 2), '
             'with a tick box per rule.', B),
@@ -119,7 +120,7 @@ story += [P(f'Rules &amp; Sources tab (v{VER}): please tick each rule', H1),
 
 # ---- 3. Worked examples ------------------------------------------------------------------------------------------
 story += [P('Three worked cases with the BAS figures', H1),
-          P('All three are recalculated by the automated tests on the shipped v3.16 file (all PASS). Figures in dollars; '
+          P(f'All three are recalculated by the automated tests on the shipped v{VER} file (all PASS). Figures in dollars; '
             'whole dollars are what the tracker tells the user to enter (cents left out).', NOTE)]
 c1 = [['Label', 'Q2 figure', 'How it is made up'],
       ['G1', '7,645.00 → 7,645', 'Six taxable sales 660 + 1,650 + 880 + 3,300 + 660 + 495. The $2,000 owner transfer is "Not reportable".'],
@@ -155,7 +156,7 @@ story += [P('Case 1. Saltbush Garden Care, Q2 (the tracker\'s Example tab): land
           PageBreak()]
 
 # ---- 4. Checks already done (internal) -----------------------------------------------------------------------------------------
-tests = [['Suite (re-runnable: bash work/gst-tests/run_all.sh)', 'What it covers', 'Result on v3.16'],
+tests = [['Suite (re-runnable: bash work/gst-tests/run_all.sh)', 'What it covers', f'Result on v{VER}'],
          ['Original audit cases (check.py)', 'GST basics, rounding, tax invoices, private use, cars, G10/G11, quarterly BAS, '
           'adjustments, due dates, status, not registered, $75,000 test, keep aside, Example tab; 600-row random cross-check', '47 / 47'],
          ['E-series (check_e.py)', 'Free text and pasted values, cover "Next due" on fixed dates, error values in every input '
@@ -167,7 +168,9 @@ tests = [['Suite (re-runnable: bash work/gst-tests/run_all.sh)', 'What it covers
          ['v3.14 suite', 'G2/G3 split; G10/G11 claim quarter; $1,000 tax invoice rule', '10 / 10'],
          ['v3.15 suite', 'G2/G3 notes and the s29-70(1)(c) citation', '10 / 10'],
          ['v3.16 suite', 'Held-back purchases left out of G10/G11 until claimable; version footer on every tab', '23 / 23'],
-         [P('<b>Total automated tests</b>', SM), '', P('<b>219 / 219 PASS</b>', SM)]]
+         ['v3.17 suite', 'Single-user licence and "Licensed to" field (no effect on any figure); negative G10/G11 counted in '
+          'Checks; file metadata; version footer', '36 / 36'],
+         [P('<b>Total automated tests</b>', SM), '', P('<b>255 / 255 PASS</b>', SM)]]
 reviews = [
     ('Athena QA (internal automated review by a separate AI review agent, v3.9 to v3.15)', 'Cold-use scenarios for Q1 and Q2 hand-worked and matched; '
      'free-text and pasted-value cases (E12); error-value repros (E14); the cover "Next due" card; each round\'s findings '
@@ -185,7 +188,7 @@ story += [P('Checks already done (internal)', H1),
           P('Internal automated reviews by separate AI review agents, plus the automated test suite. Your review is the '
             'independent check.', NOTE), Spacer(1, 3),
           grid([['Check', 'What was done']] + [[P(f'<b>{a}</b>', SM), b] for a, b in reviews], [70 * mm, W - 70 * mm]),
-          P('Automated tests (LibreOffice recalculation with a fixed "today"; run on the shipped v3.16 file, 8 Dec 2026)', H2),
+          P(f'Automated tests (LibreOffice recalculation with a fixed "today"; run on the shipped v{VER} file, {BUILT})', H2),
           grid(tests, [70 * mm, W - 100 * mm, 30 * mm], extra=[('ALIGN', (2, 1), (2, -1), 'CENTER')]),
           PageBreak()]
 

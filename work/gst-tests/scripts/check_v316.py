@@ -81,27 +81,36 @@ bad = {k: bs[k].value for k, w in want.items() if bs[k].value != w}
 same_1b = all(M in bs[f'{c}12'].value and f'Expenses!$P$5:$P$504,{c}$5' in bs[f'{c}12'].value for c in 'BCDE')
 flag('G-F', 'B15:E16 use the claim quarter (Expenses P) and exactly the 5 column M conditions of 1B (row 12)',
      not bad and same_1b, bad)
+# v3.17 (v3.16 sign-off P1): the note was reworded to name the Checks flags (check_v317.py P1 asserts the exact text);
+# here: both notes still say held-back purchases are left out until the credit can be claimed, as in 1B.
 flag('G-N', 'G15 and G16: one-line note that held-back purchases are left out until the credit can be claimed, as in 1B',
      all(str(bs[f'G{r}'].value).endswith('Held-back purchases (no tax invoice, or a row flagged in Checks) are left out '
                                           'until the credit can be claimed, as in 1B, so they are counted once.')
-         for r in (15, 16)))
+         or "Left out until the credit can be claimed, as in 1B, so each is counted once: rows flagged 'Need tax invoice'"
+         in str(bs[f'G{r}'].value) for r in (15, 16)))
 # ---- F: print footer
-FOOT = ('Version 3.16 · Rules current to 1 Dec 2026 · Self-use tool, general information only · '
-        'Not a registered tax or BAS agent')
+# v3.17: the shown version moves on, so F, V-1 and V-3 accept 3.16 or later in the same places and formats
+# (check_v317.py asserts 3.17 exactly), and V-3 finds the 3.16 history row and V16 test-log row wherever they now sit.
+def shown(pat, t):
+    m = re.fullmatch(pat, t or '')
+    return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 16)
+FOOT = (r'Version (3\.\d+) · Rules current to 1 Dec 2026 · Self-use tool, general information only · '
+        r'Not a registered tax or BAS agent')
 TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
 for t in TABS:
     ws = wb[t]
-    flag(f'F-{t}', f'{t}: print footer reads "Version 3.16 · ..."', ws.oddFooter.center.text == FOOT,
+    flag(f'F-{t}', f'{t}: print footer reads "Version 3.16 (or later) · ..."', shown(FOOT, ws.oddFooter.center.text),
          ws.oddFooter.center.text)
 others = [(ws.title, x) for ws in wb for hf in (ws.oddFooter, ws.evenFooter, ws.firstFooter, ws.oddHeader)
-          for x in (hf.left.text, hf.center.text, hf.right.text) if x and re.search(r'Version 3\.(?!16\b)', x)]
-flag('F-ALL', 'No header or footer on any tab shows another version', not others, others)
+          for x in (hf.left.text, hf.center.text, hf.right.text) if x and re.search(r'Version 3\.(?:\d|1[0-5])\b', x)]
+flag('F-ALL', 'No header or footer on any tab shows a version before 3.16', not others, others)
 # ---- V: version 3.16
-flag('V-1', 'Version 3.16 on the Cover (B7), Start Here (B3, B50), Rules & Sources edition line (A25) and test-log header',
-     cv['B7'].value == 'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v3.16'
-     and sh['B3'].value.startswith('Version 3.16  ·') and sh['B50'].value == 'FY2026-27 · Version 3.16 · Rules current to 1 December 2026'
-     and str(rs['A25'].value).startswith('Edition: Version 3.16, ')
-     and any(rs[f'B{r}'].value == 'v3.16 test log: hand-worked result (all PASS, recalculated 8 Dec 2026)' for r in range(50, 60)))
+flag('V-1', 'Version 3.16 or later on the Cover (B7), Start Here (B3, last line), Rules & Sources edition line (A25) and test-log header',
+     shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value)
+     and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value)
+     and shown(r'FY2026-27 · Version (3\.\d+) · Rules current to 1 December 2026', sh[f'B{sh.max_row}'].value)
+     and shown(r'Edition: Version (3\.\d+), .*', str(rs['A25'].value))
+     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated \d+ Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 64)))
 def every_text(w):
     for ws in w:
         for rr in ws.iter_rows():
@@ -109,11 +118,12 @@ def every_text(w):
                 if isinstance(c.value, str): yield ws.title, c.coordinate, c.value
 stale = [(s, c) for s, c, t in every_text(wb) if re.search(r'Version 3\.15\b|· v3\.15\b|v3\.15 test log', t)]
 flag('V-2', 'No "Version 3.15" / "v3.15" left on show anywhere', not stale, stale)
-flag('V-3', 'Version history: 3.16 (8 December 2026) above 3.15; V16 row in the test log, before "Random"',
-     rs['A30'].value == 'Version' and rs['A31'].value == '3.16' and rs['F31'].value == '8 December 2026'
-     and 'G10 and G11' in rs['B31'].value and 'B31:E31' in {str(r) for r in rs.merged_cells.ranges}
-     and rs['A32'].value == '3.15' and rs['F32'].value == '8 December 2026'
-     and str(rs[f'A{rs.max_row - 1}'].value).startswith('V16 ') and rs[f'A{rs.max_row}'].value == 'Random')
+h16 = [r for r in range(31, 45) if rs[f'A{r}'].value == '3.16']
+flag('V-3', 'Version history: 3.16 (8 December 2026) directly above 3.15; V16 row in the test log, before "Random"',
+     rs['A30'].value == 'Version' and len(h16) == 1 and rs[f'F{h16[0]}'].value == '8 December 2026'
+     and 'G10 and G11' in rs[f'B{h16[0]}'].value and f'B{h16[0]}:E{h16[0]}' in {str(r) for r in rs.merged_cells.ranges}
+     and rs[f'A{h16[0] + 1}'].value == '3.15' and rs[f'F{h16[0] + 1}'].value == '8 December 2026'
+     and any(str(rs[f'A{r}'].value).startswith('V16 ') for r in range(55, rs.max_row)) and rs[f'A{rs.max_row}'].value == 'Random')
 # ---- C: control, recalculated tracker
 rt = openpyxl.load_workbook(os.environ['GST_RUN'] + '/rt/out/tracker.xlsx', data_only=True)
 ERR = ('#REF!', '#VALUE!', '#NAME?', '#DIV/0!', '#N/A', '#NUM!', '#NULL!', 'Err:')

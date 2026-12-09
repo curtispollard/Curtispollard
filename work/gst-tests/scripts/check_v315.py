@@ -60,14 +60,16 @@ flag('C5', 'check.py case 28 description and expected value agree: 2,877.36 sinc
 # ---- C6: version 3.15
 # v3.16 (Athena QA of v3.15, Fix 92): the shown version moves on, so C6-1 accepts 3.15 or later in the same places
 # and formats (check_v316.py asserts 3.16 exactly), and C6-3 finds the 3.15 history row wherever it now sits.
+# v3.17 (licence): the Start Here version line is the sheet's last row (B50 to v3.16, B63 from v3.17), and the test-log
+# header date may move on (recalculated 9 Dec 2026 in v3.17).
 def shown(pat, t):
     m = re.fullmatch(pat, t or '')
     return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 15)
 flag('C6-1', 'Version 3.15 or later on the Cover (B7), Start Here (B3, B50), Rules & Sources edition line (A25) and test-log header',
      shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value)
-     and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value) and shown(r'FY2026-27 · Version (3\.\d+) · Rules current to 1 December 2026', sh['B50'].value)
+     and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value) and shown(r'FY2026-27 · Version (3\.\d+) · Rules current to 1 December 2026', sh[f'B{sh.max_row}'].value)
      and shown(r'Edition: Version (3\.\d+), .*', str(rs['A25'].value))
-     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated 8 Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 62)))
+     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated \d+ Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 64)))
 stale = [(s, c) for s, c, t in every_text(wb) if re.search(r'Version 3\.14\b|· v3\.14\b|v3\.14 test log', t)]
 flag('C6-2', 'No "Version 3.14" / "v3.14" left on show anywhere', not stale, stale)
 h15 = [r for r in range(31, 45) if rs[f'A{r}'].value == '3.15']

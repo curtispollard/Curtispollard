@@ -33,10 +33,11 @@ case('R3-1', 'Athena repro: C50 = "12,000" (text) flags 1 issue, not All clear; 
 # v3.16 (Athena QA of v3.15, Fix 92): G10/G11 leave out held-back purchases as 1B does, so S1's $880 purchase with no
 # tax invoice leaves Q1 G11: 1,155 (was 2,035). Same change as S1-G11 in check_v310.py.
 S1HAND = {'B8': 3080, 'C8': 6050, 'B11': 200, 'C11': 560, 'B12': 105, 'C12': 6379, 'C15': 69883, 'B16': 1155, 'C16': -44}
-case('R3-2', 'S1 + C50 text: S1 hand labels unchanged, every BAS label equals S1, issues 1 + 1 = 2, turnover 7,850',
+# v3.17 (v3.16 sign-off P2): S1's negative Q2 G11 (-44) is now counted in Checks row 37, so issues = 2 + 1 = 3.
+case('R3-2', 'S1 + C50 text: S1 hand labels unchanged, every BAS label equals S1, issues 2 (S1, since v3.17) + 1 = 3, turnover 7,850',
      [('v11_s1_c50_text', B, c, x) for c, x in S1HAND.items()]
      + [('v11_s1_c50_text', B, f'{c}{r}', v('s1', B, f'{c}{r}')) for r in (8, 11, 12, 15, 16) for c in 'BCDE']
-     + [('v11_s1_c50_text', B, 'B29', 1), ('v11_s1_c50_text', B, 'B33', 2), ('v11_s1_c50_text', B, 'B25', 7850),
+     + [('v11_s1_c50_text', B, 'B29', 1), ('v11_s1_c50_text', B, 'B33', 3), ('v11_s1_c50_text', B, 'B25', 7850),
         ('v11_s1_c50_text', B, 'D25', TXT)])
 case('R3-3', 'Text in C46 and C57: one issue per cell = 2', [('v11_two_text', B, 'B29', 2), ('v11_two_text', B, 'B33', 2),
      ('v11_two_text', B, 'D25', TXT)])

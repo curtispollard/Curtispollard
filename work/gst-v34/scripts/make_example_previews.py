@@ -4,17 +4,19 @@
 #     service) and 7 purchases (one held back: no tax invoice yet, so its credit stays out of 1B and Checks flags it)
 #   - business name reads "EXAMPLE DATA · Wattle Lane Design (fictional)", and every PNG carries an
 #     "Example data" ribbon
+#   - v3.17: the Start Here "Licensed to" field holds the same fictional name, so the BAS Summary shows
+#     "Licensed to Wattle Lane Design (fictional) · Single-user licence · © 2026 Curtis Pollard" under the business line
 #   - widens / wraps the label and note columns so no label is cut off, and crops the page margins
 #   - recalculates with LibreOffice headless under faketime (today = 12 Oct 2026, so Q1 is "Due soon")
 #   - renders with pdftoppm and scales each image to 1600 px wide
 # Outputs (work/store-assets/for-curtis/): preview-v<VER>-cover.png, preview-v<VER>-bas-summary.png,
 # preview-v<VER>-income.png, preview-v<VER>-expenses.png
-#   python3 work/gst-v34/scripts/make_example_previews.py 3.16
+#   python3 work/gst-v34/scripts/make_example_previews.py 3.17
 import datetime as dt, os, shutil, subprocess, sys, tempfile, openpyxl
 from openpyxl.styles import Alignment
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-VERSION = sys.argv[1] if len(sys.argv) > 1 else '3.16'
+VERSION = sys.argv[1] if len(sys.argv) > 1 else '3.17'
 TODAY = '2026-10-12'
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.normpath(os.path.join(HERE, '..', '..', 'store-assets', 'for-curtis')) + os.sep
@@ -45,6 +47,9 @@ BUYS = [  # date, supplier, description, category, amount, status, business use,
 tmp = tempfile.mkdtemp()
 wb = openpyxl.load_workbook(SRC)
 wb['Settings']['C4'] = 'EXAMPLE DATA · Wattle Lane Design (fictional)'
+LICENSED = 'Wattle Lane Design (fictional)'
+if wb['Start Here']['B4'].value == 'Licensed to (your business name)':  # v3.17 and later
+    wb['Start Here']['C4'] = LICENSED
 inc, exp, bas = wb['Income'], wb['Expenses'], wb['BAS Summary']
 for i, (d, ref, cust, desc, amt, tr) in enumerate(SALES):
     r = 5 + i
@@ -80,7 +85,11 @@ for row in bas['A6:F19']:
         c.alignment = Alignment(horizontal=a.horizontal, vertical='center', wrap_text=a.wrap_text, indent=a.indent)
 for r in (34, 37):  # long notes beside a check: wrap them across C:G instead of running off the page
     bas.merge_cells(f'C{r}:G{r}'); wrap(bas, f'C{r}:C{r}')
-for r, h in {7: 30, 11: 30, 34: 30, 12: 44, 15: 44, 16: 44, 19: 30, 29: 62, 35: 30, 37: 44}.items():
+for r in (25, 26):
+    for c in bas[f'A{r}:B{r}'][0]:
+        a = c.alignment
+        c.alignment = Alignment(horizontal=a.horizontal, vertical='center', wrap_text=a.wrap_text, indent=a.indent)
+for r, h in {7: 30, 11: 30, 34: 30, 12: 44, 15: 58, 16: 58, 19: 30, 29: 66, 35: 30, 37: 58}.items():
     bas.row_dimensions[r].height = h
 bas.column_dimensions['C'].width = 17
 page(bas, 'A1:G41')
@@ -99,6 +108,7 @@ calc = openpyxl.load_workbook(f'{tmp}/calc/preview.xlsx', data_only=True)['BAS S
 print('Q1  G1', calc['B8'].value, ' G2+G3', calc['B9'].value, ' 1A', calc['B11'].value, ' 1B', calc['B12'].value,
       ' net', calc['B13'].value, ' G10', calc['B15'].value, ' G11', calc['B16'].value, ' issues', calc['B33'].value,
       ' held back', calc['B34'].value, ' status', calc['B19'].value)
+print('A4', calc['A4'].value)
 subprocess.run(['faketime', f'{TODAY} 10:00:00', 'soffice', f'-env:UserInstallation=file://{tmp}/lo', '--headless',
                 '--convert-to', 'pdf', '--outdir', tmp, f'{tmp}/preview.xlsx'], check=True, capture_output=True, timeout=900)
 pdf = f'{tmp}/preview.pdf'

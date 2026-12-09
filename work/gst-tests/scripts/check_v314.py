@@ -56,8 +56,10 @@ case('F2-4', '$330 bought 20 Jun 2027, invoice received 15 Jul 2027 (claimed in 
 wb = openpyxl.load_workbook(os.environ['GST_TRACKER'])
 sh, rs, bs, cv = wb['Start Here'], wb['Rules & Sources'], wb['BAS Summary'], wb['Cover']
 def flag(tag, desc, ok): res.append((tag, ok)); print('PASS' if ok else 'FAIL', tag, desc)
-flag('F3-1', 'Start Here B24: tax invoices over $82.50 kept, and a tax invoice of $1,000 or more must also show the buyer\'s identity or ABN',
-     sh['B24'].value == "☐  Tax invoices kept for every purchase over $82.50 (incl. GST) you claim GST on. A tax invoice of $1,000 or more (incl. GST) must also show the buyer's identity or ABN.")
+# v3.17 (licence): Start Here rows 4-45 moved down 3 for the "Licensed to" field, so the checklist line is B27 from v3.17.
+B24 = 'B24' if sh['B4'].value == 'What this does' else 'B27'
+flag('F3-1', f'Start Here {B24}: tax invoices over $82.50 kept, and a tax invoice of $1,000 or more must also show the buyer\'s identity or ABN',
+     sh[B24].value == "☐  Tax invoices kept for every purchase over $82.50 (incl. GST) you claim GST on. A tax invoice of $1,000 or more (incl. GST) must also show the buyer's identity or ABN.")
 # Citation changed in v3.15 (Tax & Compliance review of v3.14: cite s29-70(1)(c) from the Act; GSTR 2013/1 dropped as
 # not verifiable). check_v315.py asserts the new C24:E24; here the rule text, row layout and "As at" date still hold.
 INV = ('Tax invoice of $1,000 or more',
@@ -71,12 +73,12 @@ flag('F3-2', 'Rules & Sources row 24: the $1,000 rule with law, ATO source, URL 
      and all(list(rs[f'{c}24']._style) == list(rs[f'{c}23']._style) for c in 'ABCDEF')
      and str(rs['A25'].value).startswith('Edition: Version 3.1')
      and str(rs['A26'].value).startswith('About this workbook.') and rs['A30'].value == 'Version'
-     and '3.14' in [rs[f'A{r}'].value for r in range(31, 34)])
+     and '3.14' in [rs[f'A{r}'].value for r in range(31, 40)])  # range widened in v3.17: each version adds a history row
 flag('F-NOTES', 'Notes: G2 is the free-on-board value (G44); G10/G11 use the claim quarter, column P (G15, G16); disclaimer moved to A47 and names G2 and G3',
      'free-on-board (FOB) value' in str(bs['G44'].value) and bs['A44'].value.startswith('G2 ')
      and bs['A45'].value.startswith('G3 ') and all('claimed in (Expenses column P)' in str(bs[c].value) for c in ('G15', 'G16'))
      and 'A47:G49' in {str(r) for r in bs.merged_cells.ranges} and '(with G2, G3, G10 and G11 for reference)' in bs['A47'].value)
 # From v3.15 the shown version is checked in check_v315.py; here: 3.14 is in the version history with its date.
 flag('VER', 'Version 3.14 in the Rules & Sources version history (7 December 2026)',
-     any(rs[f'A{r}'].value == '3.14' and rs[f'F{r}'].value == '7 December 2026' for r in range(31, 34)))
+     any(rs[f'A{r}'].value == '3.14' and rs[f'F{r}'].value == '7 December 2026' for r in range(31, 40)))
 print('RESULT', sum(ok for _, ok in res), '/', len(res))

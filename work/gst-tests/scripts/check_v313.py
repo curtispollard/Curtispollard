@@ -84,6 +84,8 @@ case('LO-2', 'LibreOffice only: Expenses G5 TRUE in the shipped percent format r
 # ---- Supported apps line, read from the tracker itself
 APPS = 'Made for Microsoft Excel and Google Sheets. LibreOffice and Apple Numbers are not supported.'
 wb = openpyxl.load_workbook(os.environ['GST_TRACKER'])
-ok = wb['Start Here']['B9'].value == '•  ' + APPS and str(wb['Cover']['B17'].value).endswith(' ' + APPS)
-res.append(('APPS', ok)); print('PASS' if ok else 'FAIL', 'APPS', 'Start Here B9 and Cover B17 name Excel and Google Sheets as supported, LibreOffice and Numbers not')
+# v3.17 (licence): Start Here rows 4-45 moved down 3 for the "Licensed to" field; the apps line is found by its bullet.
+apps = [c.value for c in wb['Start Here']['B'] if str(c.value).startswith('•  Made for')]
+ok = apps == ['•  ' + APPS] and str(wb['Cover']['B17'].value).endswith(' ' + APPS)
+res.append(('APPS', ok)); print('PASS' if ok else 'FAIL', 'APPS', 'Start Here apps line (B9, B12 from v3.17) and Cover B17 name Excel and Google Sheets as supported, LibreOffice and Numbers not')
 print('RESULT', sum(ok for _, ok in res), '/', len(res))
