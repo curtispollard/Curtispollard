@@ -2,7 +2,7 @@
 # a registered tax or BAS agent opens each source, ticks each rule, and signs). Reads the Rules & Sources tab from the
 # shipped tracker (read-only) and writes:
 #   work/store-assets/for-curtis/Fair Go tracker v<VER> - tax agent review pack.pdf
-#   python3 work/gst-v34/scripts/make_review_pack.py 3.17
+#   python3 work/gst-v34/scripts/make_review_pack.py 3.18
 # Worked example figures: case 1 = the Example tab (check.py case 47), case 2 = the example data in the Payhip previews
 # (make_example_previews.py, recalculated by LibreOffice), case 3 = the v3.16 late-invoice tests (check_v316 G1-G5).
 import hashlib, os, sys, openpyxl
@@ -15,8 +15,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
 
-VER = sys.argv[1] if len(sys.argv) > 1 else '3.17'
-BUILT = {'3.16': '8 December 2026', '3.17': '9 December 2026'}[VER]   # the version's build date (Rules & Sources history)
+VER = sys.argv[1] if len(sys.argv) > 1 else '3.18'
+BUILT = {'3.16': '8 December 2026', '3.17': '9 December 2026', '3.18': '9 December 2026'}[VER]   # the version's build date (Rules & Sources history)
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.normpath(os.path.join(HERE, '..', '..', 'store-assets', 'for-curtis')) + os.sep
 SRC = DIR + f'Sole-Trader GST & BAS Tracker FY2026-27 v{VER}.xlsx'
@@ -83,7 +83,8 @@ does = ['Simpler BAS: works out G1 (GST-inclusive, with the "includes GST" tick)
         'GST = 1/11 of GST-inclusive prices; credits × business-use %; car credit capped at 1/11 of the $69,883 car limit.',
         'Holds back a credit over $82.50 (incl. GST) with no tax invoice, and moves it to the quarter the invoice is held '
         '(late-invoice date in Expenses column O; claim quarter in column P). G10/G11 follow the claim quarter (v3.16).',
-        'Earlier-quarter customer refunds go to 1B and supplier credit notes to 1A as adjustments; negative labels are flagged.',
+        'Earlier-quarter customer refunds go to 1B and supplier credit notes to 1A as adjustments; negative labels are flagged '
+        '(a negative G10 or G11 only when Settings "BAS reporting method" is Full reporting; v3.18).',
         'Shows each quarter\'s due date and online self-lodger date, a status, GST to keep aside, and the $75,000 GST '
         'turnover test (current and projected) for unregistered users.',
         'A Checks section counts entry problems (dates outside the year, values not from the list, missing tax invoices, '
@@ -170,7 +171,10 @@ tests = [['Suite (re-runnable: bash work/gst-tests/run_all.sh)', 'What it covers
          ['v3.16 suite', 'Held-back purchases left out of G10/G11 until claimable; version footer on every tab', '23 / 23'],
          ['v3.17 suite', 'Single-user licence and "Licensed to" field (no effect on any figure); negative G10/G11 counted in '
           'Checks; file metadata; version footer', '36 / 36'],
-         [P('<b>Total automated tests</b>', SM), '', P('<b>255 / 255 PASS</b>', SM)]]
+         ['v3.18 suite', 'BAS reporting method: negative G10/G11 counted only on full reporting (Simpler BAS, clean year: 0 '
+          'issues); "Licensed to" with only tabs or non-breaking spaces; bold licence lead-ins; every formula saved with its '
+          'result', '26 / 26'],
+         [P('<b>Total automated tests</b>', SM), '', P('<b>281 / 281 PASS</b>', SM)]]
 reviews = [
     ('Athena QA (internal automated review by a separate AI review agent, v3.9 to v3.15)', 'Cold-use scenarios for Q1 and Q2 hand-worked and matched; '
      'free-text and pasted-value cases (E12); error-value repros (E14); the cover "Next due" card; each round\'s findings '

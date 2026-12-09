@@ -32,7 +32,10 @@ case('S1-keep', 'Keep aside 95 + 100', [('s1', B, 'B22', 195)])
 case('S1-turnover', 'Turnover at 2 Dec 2026 = 7,850 (Jan 2027 sale left out)', [('s1', B, 'B25', 7850)])
 # v3.17 (v3.16 sign-off P2): Checks row 37 also counts a negative G10/G11. S1's Q2 G11 is -44 (phone 66 less the -110
 # earlier-quarter credit note), so Total issues = 1 ($880 no invoice) + 1 (negative G11) = 2; B32 and B34 unchanged.
-case('S1-checks', '2 issues ($880 no invoice; Q2 G11 -44 negative, since v3.17), $80 held back', [('s1', B, 'B33', 2), ('s1', B, 'B37', 1), ('s1', B, 'B32', 1), ('s1', B, 'B34', 80), ('s1', B, 'B29', 0)])
+# v3.18 (v3.17 QA Q2): a negative G10/G11 counts only on full reporting (Settings C23, default Simpler BAS), so on the
+# shipped default S1 is back to 1 issue; on a tracker without the setting (C23 empty: v3.17) it is 2.
+G11_NEG = 0 if v('s1', 'Settings', 'C23') == 'Simpler BAS' else 1
+case('S1-checks', f'{1 + G11_NEG} issue(s) ($880 no invoice; Q2 G11 -44 negative counted only on full reporting), $80 held back', [('s1', B, 'B33', 1 + G11_NEG), ('s1', B, 'B37', G11_NEG), ('s1', B, 'B32', 1), ('s1', B, 'B34', 80), ('s1', B, 'B29', 0)])
 case('S1-whole', 'Whole dollars Q1', [('s1', B, 'B39', 3080), ('s1', B, 'B40', 200), ('s1', B, 'B41', 105)])
 case('S1-due', 'Due dates (Q2 Sunday roll to Mon 1 Mar 2027)', [('s1', B, 'B7', dt.date(2026, 10, 28)), ('s1', B, 'C7', dt.date(2027, 3, 1)),
      ('s1', B, 'D7', dt.date(2027, 4, 28)), ('s1', B, 'E7', dt.date(2027, 7, 28))])

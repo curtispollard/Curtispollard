@@ -11,12 +11,12 @@
 #   - renders with pdftoppm and scales each image to 1600 px wide
 # Outputs (work/store-assets/for-curtis/): preview-v<VER>-cover.png, preview-v<VER>-bas-summary.png,
 # preview-v<VER>-income.png, preview-v<VER>-expenses.png
-#   python3 work/gst-v34/scripts/make_example_previews.py 3.17
+#   python3 work/gst-v34/scripts/make_example_previews.py 3.18
 import datetime as dt, os, shutil, subprocess, sys, tempfile, openpyxl
 from openpyxl.styles import Alignment
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-VERSION = sys.argv[1] if len(sys.argv) > 1 else '3.17'
+VERSION = sys.argv[1] if len(sys.argv) > 1 else '3.18'
 TODAY = '2026-10-12'
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.normpath(os.path.join(HERE, '..', '..', 'store-assets', 'for-curtis')) + os.sep

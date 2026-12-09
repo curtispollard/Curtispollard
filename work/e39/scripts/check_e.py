@@ -38,7 +38,9 @@ case('E12-11','Registered = "Y" flagged',[('e39/calc/E12b.xlsx',B,'B33',1),('e39
 case('E12-12','Registered = "yes" accepted',[('e39/calc/E12c.xlsx',B,'B33',0),('e39/calc/E12c.xlsx',B,'C33','All clear'),('e39/calc/E12c.xlsx','Income','G5',100)])
 w=openpyxl.load_workbook(PROD)
 lst=[(ws.title,str(d.sqref),d.showErrorMessage,d.errorStyle) for ws in w for d in ws.data_validations.dataValidation if d.type=='list' and ws.title!='BAS Summary']
-flag('E12-13','Stop alert on all 9 list ranges',len(lst)==9 and all(x[2] and x[3]=='stop' for x in lst))
+# v3.18 adds a 10th list (Settings C23, BAS reporting method), also with a Stop alert
+NL=10 if any(c.value=='BAS reporting method' for row in w['Settings'].iter_rows() for c in row) else 9
+flag('E12-13',f'Stop alert on all {NL} list ranges',len(lst)==NL and all(x[2] and x[3]=='stop' for x in lst))
 # ---------- E13 (faketime), new calm wording
 Q1='Wed 28 Oct 2026'; Q2='Mon 1 Mar 2027'; Q3='Wed 28 Apr 2027'; P=' · due date passed – lodge when ready'
 exp={('2026-12-02','L0'):'Q1 BAS · '+Q1+P, ('2026-12-02','L1'):'Q2 BAS · '+Q2, ('2026-12-02','L12'):'Q3 BAS · '+Q3,

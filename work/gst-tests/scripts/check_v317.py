@@ -127,10 +127,15 @@ case('N2', 'Capital credit note -$1,100 alone in Q3: G10 3,300/-1,100, 1B Q2 300
      [(f, B, 'C15', 3300), (f, B, 'D15', -1100), (f, B, 'C12', 300), (f, B, 'D11', 100),
       (f, B, 'B37', 1), (f, B, 'B33', 1)])
 case('N3', 'Control: no negative label, row 37 = 0', [('v17_lic_blank', B, 'B37', 0)])
+# v3.18 (v3.17 QA Q2): G10/G11 count only on full reporting (Settings BAS_METHOD); check_v318.py asserts that wording.
 flag('N4', 'Row 37 label and formula cover G10 and G11',
-     bs['A37'].value.startswith('Quarters with a negative G1, 1A, 1B, G10 or G11 (')
-     and bs['B37'].value == '=COUNTIF(B8:E8,"<0")+COUNTIF(B11:E11,"<0")+COUNTIF(B12:E12,"<0")+COUNTIF(B15:E15,"<0")+COUNTIF(B16:E16,"<0")'
-     and 'A negative G10 or G11 (full reporting only)' in bs['C37'].value, bs['A37'].value)
+     (bs['A37'].value.startswith('Quarters with a negative G1, 1A, 1B, G10 or G11 (')
+      and bs['B37'].value == '=COUNTIF(B8:E8,"<0")+COUNTIF(B11:E11,"<0")+COUNTIF(B12:E12,"<0")+COUNTIF(B15:E15,"<0")+COUNTIF(B16:E16,"<0")'
+      and 'A negative G10 or G11 (full reporting only)' in bs['C37'].value)
+     or (bs['A37'].value.startswith('Quarters with a negative G1, 1A or 1B, or (full reporting only) G10 or G11 (')
+         and bs['B37'].value == '=COUNTIF(B8:E8,"<0")+COUNTIF(B11:E11,"<0")+COUNTIF(B12:E12,"<0")'
+                                '+IF(IFERROR(BAS_METHOD="Simpler BAS",FALSE),0,COUNTIF(B15:E15,"<0")+COUNTIF(B16:E16,"<0"))'
+         and 'A negative G10 or G11 usually comes from' in bs['C37'].value), bs['A37'].value)
 # ---- P: polish
 NOTE = (" Left out until the credit can be claimed, as in 1B, so each is counted once: rows flagged 'Need tax invoice', "
         "'Invoice GST is more than 1/11', a car or earlier-quarter credit note to fix, or 'Pick…'. Rows flagged 'Business "
@@ -140,25 +145,33 @@ flag('P1', 'G15/G16 note names the flags left out of G10/G11 and the two that st
 flag('P3', 'BAS Summary row 29 (first Checks label, 5 wrapped lines) is at least 60 pt tall, so it is not clipped',
      (bs.row_dimensions[29].height or 0) >= 60, bs.row_dimensions[29].height)
 # ---- F: footer
-FOOT = 'Version 3.17 · Rules current to 1 Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
+# v3.18: the shown version moves on, so F, V-1, V-2 and V-3 accept 3.17 or later in the same places and formats
+# (check_v318.py asserts 3.18 exactly), and V-3 finds the 3.17 history row and V17 test-log row wherever they now sit.
+def shown(pat, t):
+    m = re.fullmatch(pat, t or '')
+    return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 17)
+FOOT = (r'Version (3\.\d+) · Rules current to 1 Dec 2026 · Self-use tool, general information only · '
+        r'Not a registered tax or BAS agent')
 for t in ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources'):
-    flag(f'F-{t}', f'{t}: print footer reads "Version 3.17 · ..."', wb[t].oddFooter.center.text == FOOT, wb[t].oddFooter.center.text)
+    flag(f'F-{t}', f'{t}: print footer reads "Version 3.17 (or later) · ..."', shown(FOOT, wb[t].oddFooter.center.text), wb[t].oddFooter.center.text)
 others = [(ws.title, x) for ws in wb for hf in (ws.oddFooter, ws.evenFooter, ws.firstFooter, ws.oddHeader)
-          for x in (hf.left.text, hf.center.text, hf.right.text) if x and re.search(r'Version 3\.(?!17\b)', x)]
-flag('F-ALL', 'No header or footer on any tab shows another version', not others, others)
+          for x in (hf.left.text, hf.center.text, hf.right.text) if x and re.search(r'Version 3\.(?:\d|1[0-6])\b', x)]
+flag('F-ALL', 'No header or footer on any tab shows a version before 3.17', not others, others)
 # ---- V: version 3.17
-ver = [k for k, t in sht.items() if t == 'FY2026-27 · Version 3.17 · Rules current to 1 December 2026']
-flag('V-1', 'Version 3.17 on the Cover (B7), Start Here (B3 and the last line), Rules & Sources edition (A25) and test-log header',
-     cv['B7'].value == 'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v3.17' and sh['B3'].value.startswith('Version 3.17  ·')
-     and len(ver) == 1 and sh[ver[0]].row == sh.max_row and str(rs['A25'].value).startswith('Edition: Version 3.17, ')
-     and any(rs[f'B{r}'].value == 'v3.17 test log: hand-worked result (all PASS, recalculated 9 Dec 2026)' for r in range(50, 64)))
+ver = [k for k, t in sht.items() if shown(r'FY2026-27 · Version (3\.\d+) · Rules current to 1 December 2026', t)]
+flag('V-1', 'Version 3.17 or later on the Cover (B7), Start Here (B3 and the last line), Rules & Sources edition (A25) and test-log header',
+     shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value) and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value)
+     and len(ver) == 1 and sh[ver[0]].row == sh.max_row and shown(r'Edition: Version (3\.\d+), .*', str(rs['A25'].value))
+     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated 9 Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 66)))
 stale = [(s, c) for s in wb.sheetnames for c, t in texts(wb[s]).items() if re.search(r'Version 3\.16\b|· v3\.16\b|v3\.16 test log', t)
          and not (s == 'Rules & Sources' and str(wb[s][f'A{wb[s][c].row}'].value).startswith('V16 '))]  # V16 log row is history
 flag('V-2', 'No "Version 3.16" / "v3.16" left on show anywhere (the V16 test-log row is history)', not stale, stale)
-flag('V-3', 'Version history: 3.17 (9 December 2026) above 3.16; V17 row in the test log, before "Random"',
-     rs['A30'].value == 'Version' and rs['A31'].value == '3.17' and rs['F31'].value == '9 December 2026'
-     and 'licence' in rs['B31'].value and 'B31:E31' in {str(r) for r in rs.merged_cells.ranges}
-     and rs['A32'].value == '3.16' and str(rs[f'A{rs.max_row - 1}'].value).startswith('V17 ') and rs[f'A{rs.max_row}'].value == 'Random')
+h17 = [r for r in range(31, 45) if rs[f'A{r}'].value == '3.17']
+flag('V-3', 'Version history: 3.17 (9 December 2026) directly above 3.16; V17 row in the test log, before "Random"',
+     rs['A30'].value == 'Version' and len(h17) == 1 and rs[f'F{h17[0]}'].value == '9 December 2026'
+     and 'licence' in rs[f'B{h17[0]}'].value and f'B{h17[0]}:E{h17[0]}' in {str(r) for r in rs.merged_cells.ranges}
+     and rs[f'A{h17[0] + 1}'].value == '3.16'
+     and any(str(rs[f'A{r}'].value).startswith('V17 ') for r in range(55, rs.max_row)) and rs[f'A{rs.max_row}'].value == 'Random')
 # ---- C: control
 ERR = ('#REF!', '#VALUE!', '#NAME?', '#DIV/0!', '#N/A', '#NUM!', '#NULL!', 'Err:')
 def errs(w): return [(ws.title, c, t) for ws in w for c, t in texts(ws).items() if t.startswith(ERR)]
