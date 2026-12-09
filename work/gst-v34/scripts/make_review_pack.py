@@ -2,7 +2,7 @@
 # a registered tax or BAS agent opens each source, ticks each rule, and signs). Reads the Rules & Sources tab from the
 # shipped tracker (read-only) and writes:
 #   work/store-assets/for-curtis/Fair Go tracker v<VER> - tax agent review pack.pdf
-#   python3 work/gst-v34/scripts/make_review_pack.py 3.18
+#   python3 work/gst-v34/scripts/make_review_pack.py 3.19
 # Worked example figures: case 1 = the Example tab (check.py case 47), case 2 = the example data in the Payhip previews
 # (make_example_previews.py, recalculated by LibreOffice), case 3 = the v3.16 late-invoice tests (check_v316 G1-G5).
 import hashlib, os, sys, openpyxl
@@ -15,8 +15,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
 
-VER = sys.argv[1] if len(sys.argv) > 1 else '3.18'
-BUILT = {'3.16': '8 December 2026', '3.17': '9 December 2026', '3.18': '9 December 2026'}[VER]   # the version's build date (Rules & Sources history)
+VER = sys.argv[1] if len(sys.argv) > 1 else '3.19'
+BUILT = {'3.16': '8 December 2026', '3.17': '9 December 2026', '3.18': '9 December 2026', '3.19': '9 December 2026'}[VER]   # the version's build date (Rules & Sources history)
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.normpath(os.path.join(HERE, '..', '..', 'store-assets', 'for-curtis')) + os.sep
 SRC = DIR + f'Sole-Trader GST & BAS Tracker FY2026-27 v{VER}.xlsx'
@@ -174,7 +174,14 @@ tests = [['Suite (re-runnable: bash work/gst-tests/run_all.sh)', 'What it covers
          ['v3.18 suite', 'BAS reporting method: negative G10/G11 counted only on full reporting (Simpler BAS, clean year: 0 '
           'issues); "Licensed to" with only tabs or non-breaking spaces; bold licence lead-ins; every formula saved with its '
           'result', '26 / 26'],
-         [P('<b>Total automated tests</b>', SM), '', P('<b>281 / 281 PASS</b>', SM)]]
+         ['v3.19 suite', 'Cover "Next due" on a blank file reads "No entries yet" (not "due date passed") until the first '
+          'entry or Lodged on date, then the due-date logic runs unchanged; no other formula changed; rules current to '
+          '7 December 2026 in every footer', '20 / 20']]
+# each version's pack lists the suites that existed for it (v3.19: suite added; totals summed, not typed)
+tests = tests[:1] + [t for t in tests[1:] if not t[0].startswith('v3.') or
+                     tuple(int(x) for x in t[0].split()[0][1:].split('.')) <= tuple(int(x) for x in VER.split('.'))]
+TOTAL = sum(int(t[2].split(' / ')[0]) for t in tests[1:])
+tests.append([P('<b>Total automated tests</b>', SM), '', P(f'<b>{TOTAL} / {TOTAL} PASS</b>', SM)])
 reviews = [
     ('Athena QA (internal automated review by a separate AI review agent, v3.9 to v3.15)', 'Cold-use scenarios for Q1 and Q2 hand-worked and matched; '
      'free-text and pasted-value cases (E12); error-value repros (E14); the cover "Next due" card; each round\'s findings '

@@ -150,7 +150,9 @@ flag('P3', 'BAS Summary row 29 (first Checks label, 5 wrapped lines) is at least
 def shown(pat, t):
     m = re.fullmatch(pat, t or '')
     return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 17)
-FOOT = (r'Version (3\.\d+) · Rules current to 1 Dec 2026 · Self-use tool, general information only · '
+# v3.19 (Athena QA of v3.18, polish 1): "Rules current to" moved from 1 to 7 Dec 2026 (latest As-at date), so the
+# date in these patterns accepts 1 or 7 December; nothing else in the expectation changed.
+FOOT = (r'Version (3\.\d+) · Rules current to [17] Dec 2026 · Self-use tool, general information only · '
         r'Not a registered tax or BAS agent')
 for t in ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources'):
     flag(f'F-{t}', f'{t}: print footer reads "Version 3.17 (or later) · ..."', shown(FOOT, wb[t].oddFooter.center.text), wb[t].oddFooter.center.text)
@@ -158,7 +160,7 @@ others = [(ws.title, x) for ws in wb for hf in (ws.oddFooter, ws.evenFooter, ws.
           for x in (hf.left.text, hf.center.text, hf.right.text) if x and re.search(r'Version 3\.(?:\d|1[0-6])\b', x)]
 flag('F-ALL', 'No header or footer on any tab shows a version before 3.17', not others, others)
 # ---- V: version 3.17
-ver = [k for k, t in sht.items() if shown(r'FY2026-27 · Version (3\.\d+) · Rules current to 1 December 2026', t)]
+ver = [k for k, t in sht.items() if shown(r'FY2026-27 · Version (3\.\d+) · Rules current to [17] December 2026', t)]
 flag('V-1', 'Version 3.17 or later on the Cover (B7), Start Here (B3 and the last line), Rules & Sources edition (A25) and test-log header',
      shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value) and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value)
      and len(ver) == 1 and sh[ver[0]].row == sh.max_row and shown(r'Edition: Version (3\.\d+), .*', str(rs['A25'].value))

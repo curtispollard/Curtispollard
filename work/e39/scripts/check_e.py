@@ -43,7 +43,11 @@ NL=10 if any(c.value=='BAS reporting method' for row in w['Settings'].iter_rows(
 flag('E12-13',f'Stop alert on all {NL} list ranges',len(lst)==NL and all(x[2] and x[3]=='stop' for x in lst))
 # ---------- E13 (faketime), new calm wording
 Q1='Wed 28 Oct 2026'; Q2='Mon 1 Mar 2027'; Q3='Wed 28 Apr 2027'; P=' · due date passed – lodge when ready'
-exp={('2026-12-02','L0'):'Q1 BAS · '+Q1+P, ('2026-12-02','L1'):'Q2 BAS · '+Q2, ('2026-12-02','L12'):'Q3 BAS · '+Q3,
+# v3.19 (Athena QA of v3.18, polish 2): L0 is a blank file (no entries, nothing lodged), so the Cover now reads the
+# neutral blank text instead of 'Q1 BAS · '+Q1+P; only this expected string changed. Q1 overdue with data is check_v319 N3-N5
+# and Ra-5 below.
+BLANK='No entries yet – add your first sale or purchase to start'
+exp={('2026-12-02','L0'):BLANK, ('2026-12-02','L1'):'Q2 BAS · '+Q2, ('2026-12-02','L12'):'Q3 BAS · '+Q3,
      ('2027-03-01','L1'):'Q2 BAS · '+Q2, ('2027-03-02','L1'):'Q2 BAS · '+Q2+P, ('2027-03-02','L12'):'Q3 BAS · '+Q3,
      ('2026-12-02','Lunreg'):'Not GST-registered', ('2027-03-02','Lall'):'All FY2026-27 BAS lodged'}
 for n,((d,f),e) in enumerate(exp.items(),1): case(f'E13-{n}',f'{d} {f}',[(f'e39/calc_{d}/{f}.xlsx','Cover','F12',e)])

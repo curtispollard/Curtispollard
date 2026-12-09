@@ -160,23 +160,32 @@ flag('K5', 'Excel still recalculates on open (fullCalcOnLoad); creator is "Fair 
      wb.calculation.fullCalcOnLoad and wb.properties.creator == 'Fair Go Admin Co.')
 
 # ---- F/V: version 3.18
-FOOT = 'Version 3.18 · Rules current to 1 Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
-flag('F', 'Print footer "Version 3.18 · ..." on all 7 tabs',
-     all(wb[t].oddFooter.center.text == FOOT for t in ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary',
-                                                       'Example', 'Rules & Sources')))
+# v3.19 (Athena QA of v3.18, polish 1): the shown version moves on and "Rules current to" moved from 1 to 7 Dec 2026,
+# so F, V-1 and V-2 accept 3.18 or later and 1 or 7 December in the same places and formats (check_v319.py asserts 3.19
+# and 7 Dec exactly), and V-2 finds the 3.18 history row and V18 test-log row wherever they now sit.
+def shown(pat, t):
+    m = re.fullmatch(pat, t or '')
+    return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 18)
+FOOT = (r'Version (3\.\d+) · Rules current to [17] Dec 2026 · Self-use tool, general information only · '
+        r'Not a registered tax or BAS agent')
+flag('F', 'Print footer "Version 3.18 (or later) · ..." on all 7 tabs',
+     all(shown(FOOT, wb[t].oddFooter.center.text) for t in ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary',
+                                                            'Example', 'Rules & Sources')))
 def texts(ws):
     return {c.coordinate: c.value for row in ws.iter_rows() for c in row if isinstance(c.value, str)}
 stale = [(s_, c) for s_ in wb.sheetnames for c, t in texts(wb[s_]).items() if re.search(r'Version 3\.17\b|· v3\.17\b|v3\.17 test log', t)
          and not (s_ == 'Rules & Sources' and str(wb[s_][f'A{wb[s_][c].row}'].value).startswith('V17 '))]  # V17 log row is history
-flag('V-1', 'Version 3.18 on the Cover, Start Here (B3 and last line), Rules & Sources edition and test-log header; no 3.17 left',
-     cv['B7'].value == 'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v3.18' and sh['B3'].value.startswith('Version 3.18  ·')
-     and sh[f'B{sh.max_row}'].value == 'FY2026-27 · Version 3.18 · Rules current to 1 December 2026'
-     and str(rs['A25'].value).startswith('Edition: Version 3.18, ')
-     and any(rs[f'B{r}'].value == 'v3.18 test log: hand-worked result (all PASS, recalculated 9 Dec 2026)' for r in range(50, 66))
+flag('V-1', 'Version 3.18 or later on the Cover, Start Here (B3 and last line), Rules & Sources edition and test-log header; no 3.17 left',
+     shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value) and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value)
+     and shown(r'FY2026-27 · Version (3\.\d+) · Rules current to [17] December 2026', sh[f'B{sh.max_row}'].value)
+     and shown(r'Edition: Version (3\.\d+), .*', str(rs['A25'].value))
+     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated 9 Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 68))
      and not stale, stale)
-flag('V-2', 'Version history: 3.18 (9 December 2026) above 3.17; V18 row in the test log, before "Random"',
-     rs['A31'].value == '3.18' and rs['F31'].value == '9 December 2026' and 'BAS reporting method' in rs['B31'].value
-     and rs['A32'].value == '3.17' and str(rs[f'A{rs.max_row - 1}'].value).startswith('V18 ') and rs[f'A{rs.max_row}'].value == 'Random')
+h18 = [r for r in range(31, 45) if rs[f'A{r}'].value == '3.18']
+flag('V-2', 'Version history: 3.18 (9 December 2026) directly above 3.17; V18 row in the test log, before "Random"',
+     len(h18) == 1 and rs[f'F{h18[0]}'].value == '9 December 2026' and 'BAS reporting method' in rs[f'B{h18[0]}'].value
+     and rs[f'A{h18[0] + 1}'].value == '3.17' and any(str(rs[f'A{r}'].value).startswith('V18 ') for r in range(55, rs.max_row))
+     and rs[f'A{rs.max_row}'].value == 'Random')
 
 # ---- C: control
 ERR = ('#REF!', '#VALUE!', '#NAME?', '#DIV/0!', '#N/A', '#NUM!', '#NULL!', 'Err:')

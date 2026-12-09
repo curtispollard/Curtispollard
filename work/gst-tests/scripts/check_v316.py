@@ -94,7 +94,9 @@ flag('G-N', 'G15 and G16: one-line note that held-back purchases are left out un
 def shown(pat, t):
     m = re.fullmatch(pat, t or '')
     return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 16)
-FOOT = (r'Version (3\.\d+) · Rules current to 1 Dec 2026 · Self-use tool, general information only · '
+# v3.19 (Athena QA of v3.18, polish 1): "Rules current to" moved from 1 to 7 Dec 2026 (latest As-at date), so the
+# date in these patterns accepts 1 or 7 December; nothing else in the expectation changed.
+FOOT = (r'Version (3\.\d+) · Rules current to [17] Dec 2026 · Self-use tool, general information only · '
         r'Not a registered tax or BAS agent')
 TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
 for t in TABS:
@@ -108,7 +110,7 @@ flag('F-ALL', 'No header or footer on any tab shows a version before 3.16', not 
 flag('V-1', 'Version 3.16 or later on the Cover (B7), Start Here (B3, last line), Rules & Sources edition line (A25) and test-log header',
      shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value)
      and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value)
-     and shown(r'FY2026-27 · Version (3\.\d+) · Rules current to 1 December 2026', sh[f'B{sh.max_row}'].value)
+     and shown(r'FY2026-27 · Version (3\.\d+) · Rules current to [17] December 2026', sh[f'B{sh.max_row}'].value)
      and shown(r'Edition: Version (3\.\d+), .*', str(rs['A25'].value))
      and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated \d+ Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 64)))
 def every_text(w):
