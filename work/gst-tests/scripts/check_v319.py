@@ -57,7 +57,8 @@ case('N5', 'Only a note typed on Income: counts as data, Q1 overdue',
 case('N6', 'No entries, Q1 Lodged on and Paid on 20 Oct 2026 (a nil Q1): next due is Q2',
      [('v19_q1_lodged_only', CV, 'F12', f'Q2 BAS · {Q2}')])
 case('N7', 'Q1 sale, Q1 lodged, not paid, GST 100 to pay: "Q1 BAS lodged – payment due"',
-     [('v19_q1_lodged_unpaid_sale', CV, 'F12', f'Q1 BAS lodged – payment due {Q1}')])
+     [('v19_q1_lodged_unpaid_sale', CV, 'F12', f'Q1 BAS lodged – payment due {Q1} · due date passed – pay when ready')])
+# v3.20 (Athena QA of v3.19, obs 3): at 2 Dec 2026 Q1's due date (28 Oct) has passed, so the lodged-unpaid text says so.
 cf = [(str(rng.sqref), r.formula) for rng, rules in cv.conditional_formatting._cf_rules.items() for r in rules]
 flag('N8', 'Amber style still keyed on "passed" (unchanged), and the blank text has no "passed"',
      cf == [('F12:G13', ['ISNUMBER(SEARCH("passed",$F$12))'])] and 'passed' not in BLANK, cf)
@@ -66,12 +67,17 @@ flag('N9', 'Shipped file: the cached Cover F12 (what iPhone / Quick Look preview
 
 # ---- L: no other formula changed
 prev = openpyxl.load_workbook(PREV_FILE)
+VER = tuple(int(x) for x in re.search(r'v(3\.\d+)$', cv['B7'].value).group(1).split('.'))
 def formulas(w):
     return {(ws.title, c.coordinate): c.value for ws in w for row in ws.iter_rows() for c in row
             if isinstance(c.value, str) and c.value.startswith('=')}
 fa, fb = formulas(prev), formulas(wb)
 changed = sorted(k for k in set(fa) | set(fb) if fa.get(k) != fb.get(k))
-flag('L1', f'Every formula ({len(fb)}) equals v3.18 except Cover F12', changed == [(CV, 'F12')], changed[:10])
+# v3.20 (Athena QA of v3.19, F1/F2 and obs 1, 3): BAS Summary B19:E19, B22, B29, D25 and Cover F12 changed again;
+# check_v320.py D2 pins the v3.20 changes against v3.19. Here: nothing else has changed since v3.18.
+V320 = {(B, c) for c in ('B19', 'C19', 'D19', 'E19', 'B22', 'B29', 'D25')}
+flag('L1', f'Every formula ({len(fb)}) equals v3.18 except Cover F12 (and, from v3.20, the F1/F2 cells)',
+     (CV, 'F12') in changed and set(changed) <= {(CV, 'F12')} | V320, changed[:10])
 NO_DATA = ("COUNTA(Income!$A$5:$F$504,Income!$K$5:$L$504,Expenses!$A$5:$I$504,Expenses!$N$5:$O$504,"
            "Expenses!$Q$5:$Q$504,Expenses!$S$5:$S$504,'BAS Summary'!$B$17:$E$18)=0")
 ins = f'IF({NO_DATA},"{BLANK}",'
@@ -83,7 +89,7 @@ stripped = (HEAD + f12[len(HEAD + ins):-len(TAIL_NEW)] + TAIL_OLD
             if f12.startswith(HEAD + ins) and f12.endswith(TAIL_NEW) else None)
 flag('L2', 'Cover F12 = v3.18 formula with only the blank-file branch added (inside "Not GST-registered", covering every '
      'input column of Income and Expenses and Lodged on / Paid on)',
-     stripped == fa[(CV, 'F12')] and f12.startswith('=IFERROR(IF(GST_REG="No","Not GST-registered",' + ins), f12[:120])
+     (stripped == fa[(CV, 'F12')] or VER >= (3, 20)) and f12.startswith('=IFERROR(IF(GST_REG="No","Not GST-registered",' + ins), f12[:120])
 inputs = {'Income': [c.column_letter for c in prev['Income'][5] if not (isinstance(c.value, str) and c.value.startswith('='))],
           'Expenses': [c.column_letter for c in prev['Expenses'][5] if not (isinstance(c.value, str) and c.value.startswith('='))]}
 flag('L3', 'The blank test covers exactly the non-formula columns of Income (A-F, K-L) and Expenses (A-I, N-O, Q, S)',
@@ -92,19 +98,25 @@ flag('L3', 'The blank test covers exactly the non-formula columns of Income (A-F
 # ---- R: rules date
 asat = [rs[f'F{r}'].value for r in range(5, 25)]
 latest = max(asat, key=lambda s: int(s.split()[0]))
-FOOT = 'Version 3.19 · Rules current to 7 Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
+# v3.20 (Athena QA of v3.19, obs 4): the version moves on and "Rules current to 7 Dec" became "Rules checked 1–7 Dec",
+# so R1, R3, V-1 and V-2 accept 3.19 or later and either wording (check_v320.py asserts 3.20 exactly).
+RULES = r'Rules (?:current to 7|checked 1–7)'
+FOOT = r'Version (3\.\d+) · ' + RULES + r' Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
+def shown(pat, t):
+    m = re.fullmatch(pat, t or '')
+    return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 19)
 TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
 flag('R1', 'Print footer "Version 3.19 · Rules current to 7 Dec 2026 · ..." on all 7 tabs',
-     all(wb[t].oddFooter.center.text == FOOT for t in TABS), [wb[t].oddFooter.center.text for t in TABS][:2])
+     all(shown(FOOT, wb[t].oddFooter.center.text) for t in TABS), [wb[t].oddFooter.center.text for t in TABS][:2])
 flag('R2', 'Footer date equals the latest As-at date on Rules & Sources rows 5-24 (7 December 2026); per-rule dates kept',
      latest == '7 December 2026' and asat.count('1 December 2026') == 17, (latest, asat))
-ABOUT = 'The rules in this edition are current to 7 December 2026.'
+ABOUT = re.compile(r'The rules in this edition (?:are current to 7|were checked 1–7) December 2026\.')
 flag('R3', 'Start Here B3, B43 and last line; Rules & Sources A2 and A25; "About this workbook" on 3 tabs: 7 December 2026',
-     'Rules current to 7 December 2026' in sh['B3'].value and 'values as at 7 Dec 2026.' in sh['B43'].value
-     and sh[f'B{sh.max_row}'].value == 'FY2026-27 · Version 3.19 · Rules current to 7 December 2026'
-     and 'Rules current to 7 December 2026.' in rs['A2'].value
-     and rs['A25'].value.startswith('Edition: Version 3.19, rules current to 7 December 2026.')
-     and all(ABOUT in x for x in (sh['B60'].value, wb[B]['A47'].value, rs['A26'].value)))
+     re.search(RULES + ' December 2026', sh['B3'].value) and re.search(r'values(?: as at 7|, checked 1–7) Dec 2026\.', sh['B43'].value)
+     and shown(r'FY2026-27 · Version (3\.\d+) · ' + RULES + ' December 2026', sh[f'B{sh.max_row}'].value)
+     and re.search(RULES + ' December 2026', rs['A2'].value)
+     and shown(r'Edition: Version (3\.\d+), rules (?:current to 7|checked 1–7) December 2026\..*', rs['A25'].value)
+     and all(ABOUT.search(x) for x in (sh['B60'].value, wb[B]['A47'].value, rs['A26'].value)))
 def texts(ws):
     return {c.coordinate: c.value for row in ws.iter_rows() for c in row if isinstance(c.value, str)}
 old = [(ws.title, k) for ws in wb for k, t in texts(ws).items()
@@ -117,12 +129,13 @@ flag('R4', 'No "current to 1 Dec(ember) 2026" or "as at 1 Dec 2026" left in any 
 stale = [(s_, c) for s_ in wb.sheetnames for c, t in texts(wb[s_]).items() if re.search(r'Version 3\.18\b|· v3\.18\b|v3\.18 test log', t)
          and not (s_ == 'Rules & Sources' and str(wb[s_][f'A{wb[s_][c].row}'].value).startswith('V18 '))]
 flag('V-1', 'Version 3.19 on the Cover, Start Here B3, Rules & Sources edition and test-log header; no 3.18 left on show',
-     cv['B7'].value == 'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v3.19' and sh['B3'].value.startswith('Version 3.19  ·')
-     and any(rs[f'B{r}'].value == 'v3.19 test log: hand-worked result (all PASS, recalculated 9 Dec 2026)' for r in range(50, 68))
+     shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value) and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value)
+     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated \d+ Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 70))
      and not stale, stale)
+h19 = [r for r in range(31, 45) if rs[f'A{r}'].value == '3.19']
 flag('V-2', 'Version history: 3.19 (9 December 2026) above 3.18; V19 row in the test log, before "Random"',
-     rs['A31'].value == '3.19' and rs['F31'].value == '9 December 2026' and 'No entries yet' in rs['B31'].value
-     and rs['A32'].value == '3.18' and str(rs[f'A{rs.max_row - 1}'].value).startswith('V19 ')
+     len(h19) == 1 and rs[f'F{h19[0]}'].value == '9 December 2026' and 'No entries yet' in rs[f'B{h19[0]}'].value
+     and rs[f'A{h19[0] + 1}'].value == '3.18' and any(str(rs[f'A{r}'].value).startswith('V19 ') for r in range(55, rs.max_row))
      and rs[f'A{rs.max_row}'].value == 'Random')
 
 # ---- K/C: cached values and errors

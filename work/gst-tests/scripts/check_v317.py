@@ -147,12 +147,14 @@ flag('P3', 'BAS Summary row 29 (first Checks label, 5 wrapped lines) is at least
 # ---- F: footer
 # v3.18: the shown version moves on, so F, V-1, V-2 and V-3 accept 3.17 or later in the same places and formats
 # (check_v318.py asserts 3.18 exactly), and V-3 finds the 3.17 history row and V17 test-log row wherever they now sit.
+# v3.20 (Athena QA of v3.19, obs 4): "Rules current to 7 Dec 2026" overstated the check dates, so the line now reads
+# "Rules checked 1–7 Dec(ember) 2026"; these patterns accept either wording, and the test-log header date may move on.
 def shown(pat, t):
     m = re.fullmatch(pat, t or '')
     return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 17)
 # v3.19 (Athena QA of v3.18, polish 1): "Rules current to" moved from 1 to 7 Dec 2026 (latest As-at date), so the
 # date in these patterns accepts 1 or 7 December; nothing else in the expectation changed.
-FOOT = (r'Version (3\.\d+) · Rules current to [17] Dec 2026 · Self-use tool, general information only · '
+FOOT = (r'Version (3\.\d+) · Rules (?:current to [17]|checked 1–7) Dec 2026 · Self-use tool, general information only · '
         r'Not a registered tax or BAS agent')
 for t in ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources'):
     flag(f'F-{t}', f'{t}: print footer reads "Version 3.17 (or later) · ..."', shown(FOOT, wb[t].oddFooter.center.text), wb[t].oddFooter.center.text)
@@ -160,11 +162,11 @@ others = [(ws.title, x) for ws in wb for hf in (ws.oddFooter, ws.evenFooter, ws.
           for x in (hf.left.text, hf.center.text, hf.right.text) if x and re.search(r'Version 3\.(?:\d|1[0-6])\b', x)]
 flag('F-ALL', 'No header or footer on any tab shows a version before 3.17', not others, others)
 # ---- V: version 3.17
-ver = [k for k, t in sht.items() if shown(r'FY2026-27 · Version (3\.\d+) · Rules current to [17] December 2026', t)]
+ver = [k for k, t in sht.items() if shown(r'FY2026-27 · Version (3\.\d+) · Rules (?:current to [17]|checked 1–7) December 2026', t)]
 flag('V-1', 'Version 3.17 or later on the Cover (B7), Start Here (B3 and the last line), Rules & Sources edition (A25) and test-log header',
      shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value) and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value)
      and len(ver) == 1 and sh[ver[0]].row == sh.max_row and shown(r'Edition: Version (3\.\d+), .*', str(rs['A25'].value))
-     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated 9 Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 66)))
+     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated \d+ Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 66)))
 stale = [(s, c) for s in wb.sheetnames for c, t in texts(wb[s]).items() if re.search(r'Version 3\.16\b|· v3\.16\b|v3\.16 test log', t)
          and not (s == 'Rules & Sources' and str(wb[s][f'A{wb[s][c].row}'].value).startswith('V16 '))]  # V16 log row is history
 flag('V-2', 'No "Version 3.16" / "v3.16" left on show anywhere (the V16 test-log row is history)', not stale, stale)

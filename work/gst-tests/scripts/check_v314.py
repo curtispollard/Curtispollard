@@ -9,7 +9,7 @@
 #       business share of the GST-inclusive price (Expenses R). Credit = 1/11 x price x business use.
 #   F3  A tax invoice with a total of $1,000 or more must also show the buyer's identity or ABN (ATO: Tax
 #       invoices, checked 7 Dec 2026).
-import openpyxl, os
+import openpyxl, os, re
 RUN = os.environ['GST_RUN'] + '/ath/calc/'
 C = {}
 def v(f, s, c):
@@ -71,7 +71,7 @@ flag('F3-2', 'Rules & Sources row 24: the $1,000 rule with law, ATO source, URL 
      tuple(rs[f'{c}24'].value for c in 'ABCDEF') == INV and rs['A23'].value == 'Taxi and ride-share drivers'
      and rs['A4'].value == 'Rule' and rs['F4'].value == 'As at'
      and all(list(rs[f'{c}24']._style) == list(rs[f'{c}23']._style) for c in 'ABCDEF')
-     and str(rs['A25'].value).startswith('Edition: Version 3.1')
+     and re.match(r'Edition: Version 3\.(?:1[4-9]|[2-9]\d)\b', str(rs['A25'].value))  # v3.20: 3.14 or later (was a '3.1' prefix)
      and str(rs['A26'].value).startswith('About this workbook.') and rs['A30'].value == 'Version'
      and '3.14' in [rs[f'A{r}'].value for r in range(31, 40)])  # range widened in v3.17: each version adds a history row
 flag('F-NOTES', 'Notes: G2 is the free-on-board value (G44); G10/G11 use the claim quarter, column P (G15, G16); disclaimer moved to A47 and names G2 and G3',

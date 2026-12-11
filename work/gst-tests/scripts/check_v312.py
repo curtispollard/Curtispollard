@@ -51,7 +51,7 @@ case('N13-1', 'Athena T3: C50 = "12,000" (text) and C52 (Jan 2026, in window) = 
 case('N13-2', 'C50 text and B26 = 80,000 (number): N(B26) = 80,000 >= 75,000 so "At or over" then retype; current turnover 0',
      flagged('v12_b26_num80_c50_text', 1, AT + '. ' + TXT_S) + [('v12_b26_num80_c50_text', B, 'B25', 0)])
 case('N13-3', 'C50 text and C52 = 61,000: 61,000 >= 60,000 (80%) and < 75,000, so "Over 80%" then retype',
-     flagged('v12_n13_80pc', 1, 'Over 80% of $75,000. ' + TXT_S) + [('v12_n13_80pc', B, 'B25', 61000)])
+     flagged('v12_n13_80pc', 1, 'At or over 80% of $75,000. ' + TXT_S) + [('v12_n13_80pc', B, 'B25', 61000)])  # v3.20 (Athena QA of v3.19, obs 1): the test is >=, so the text now reads "At or over 80%"
 # ---- N14: pasted TRUE/FALSE
 case('N14-1', 'Athena T2: C50 = TRUE (pasted logical): 1 issue, not All clear', flagged('v12_c50_true', 1, TXT_S))
 case('N14-2', 'C46 = TRUE and C57 = FALSE: one issue per cell = 2', flagged('v12_two_logical', 2, TXT_S))

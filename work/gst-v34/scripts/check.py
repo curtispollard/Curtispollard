@@ -73,7 +73,7 @@ case(38, 'Status', 'As at 2 Dec 2026', [(A,B,'B19','Due date passed'),(A,B,'C19'
 case(39, 'PAYG (out of scope)', 'Disclosed, not calculated', [(A,B,'C22',('contains','PAYG')),(A,'Start Here','B46',('startswith','PAYG instalments'))])
 # v3.17 (licence): Start Here rows 4-45 moved down 3 for the "Licensed to" field, so the out-of-scope list is B46 (was B43).
 case(40, 'Not registered', 'Taxable sales; $1,210 purchase no invoice', [('B1_unreg_under',I,'G5',0),('B1_unreg_under',I,'H5',6000),('B1_unreg_under',E,'J5',0),('B1_unreg_under',E,'M5','OK'),('B1_unreg_under',B,'B19','Not GST-registered: no GST to report')])
-case(41, '$75k test', 'Current 74,999.99', [('B1_unreg_under',B,'B25',74999.99),('B1_unreg_under',B,'D25','Over 80% of $75,000')])
+case(41, '$75k test', 'Current 74,999.99', [('B1_unreg_under',B,'B25',74999.99),('B1_unreg_under',B,'D25','At or over 80% of $75,000')])  # v3.20 (Athena QA of v3.19, obs 1): the test is >=, so the text now reads "At or over 80%"
 case(42, '$75k test', '+$0.01 = 75,000.00', [('B2_unreg_at75k',B,'B25',75000),('B2_unreg_at75k',B,'D25',('startswith','At or over $75,000'))])
 case(43, '$75k test', 'Projected 80,000', [('B3_unreg_projected',B,'D25',('startswith','At or over $75,000'))])
 n44 = [('B1_unreg_under',B,f'{c}{r}','n/a') for r in (39,40,41) for c in 'BCDE']

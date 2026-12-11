@@ -70,12 +70,12 @@ errs=[(f.split('/')[-1],s,c.coordinate) for f in ('E14all','E14r1','E14r2','E14l
       if isinstance(c.value,str) and (c.value[:1]=='#' or c.value.startswith('Err:')) and not (s=='BAS Summary' and c.row in (17,18))]
 flag('E14-noerr','No error value reaches BAS Summary or the cover',not errs,errs[:5])
 # ---------- R-a
-case('Ra-1','Q1 lodged, GST to pay, not paid',[('e39/calc/RA1.xlsx','Cover','F12','Q1 BAS lodged – payment due '+Q1),('e39/calc/RA1.xlsx',B,'B19','Lodged, not paid')])
+case('Ra-1','Q1 lodged, GST to pay, not paid',[('e39/calc/RA1.xlsx','Cover','F12','Q1 BAS lodged – payment due '+Q1+' · due date passed – pay when ready'),('e39/calc/RA1.xlsx',B,'B19','Lodged, not paid')])  # v3.20 (Athena QA of v3.19, obs 3): lodged, unpaid and past the due date now says so
 case('Ra-2','Q1 lodged and paid',[('e39/calc/RA2.xlsx','Cover','F12','Q2 BAS · '+Q2)])
 case('Ra-3','Q1 refund lodged, Paid on blank: no payment to show',[('e39/calc/RA3.xlsx','Cover','F12','Q2 BAS · '+Q2),('e39/calc/RA3.xlsx',B,'B13',-20)])
 case('Ra-4','Q2 lodged early, unpaid',[('e39/calc/RA4.xlsx','Cover','F12','Q2 BAS lodged – payment due '+Q2)])
 case('Ra-5','Q1 not lodged, GST to pay',[('e39/calc/RA0.xlsx','Cover','F12','Q1 BAS · '+Q1+P),('e39/calc/RA0.xlsx',B,'B19','Due date passed')])
-case('Ra-6','faketime 2 Mar 2027: Q1 still unpaid shows first',[('e39/calc_2027-03-02/RA1.xlsx','Cover','F12','Q1 BAS lodged – payment due '+Q1)])
+case('Ra-6','faketime 2 Mar 2027: Q1 still unpaid shows first',[('e39/calc_2027-03-02/RA1.xlsx','Cover','F12','Q1 BAS lodged – payment due '+Q1+' · due date passed – pay when ready')])  # v3.20 (Athena QA of v3.19, obs 3): lodged, unpaid and past the due date now says so
 # ---------- R-c: wording + colours in the product file
 cv=w['Cover']; cfs=[(str(k.sqref),r.formula,r.dxf.font.color.rgb) for k,v in cv.conditional_formatting._cf_rules.items() for r in v]
 bcf=[(r.formula,r.dxf.font.color.rgb) for k,v in w['BAS Summary'].conditional_formatting._cf_rules.items() for r in v if str(k.sqref)=='B19:E19']

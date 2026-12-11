@@ -47,7 +47,7 @@ case('R3-4', 'Control: number 12,000 in C52 (Jan 2026): counted in turnover, 0 i
      [('v11_c52_num', B, 'B25', 12000), ('v11_c52_num', B, 'C25', 0.16), ('v11_c52_num', B, 'B29', 0), ('v11_c52_num', B, 'B33', 0),
       ('v11_c52_num', B, 'C33', 'All clear'), ('v11_c52_num', B, 'D25', 'Under $75,000 on the figures entered')])
 case('R3-5', 'Control: 61,000 in C52 is at least 80% of 75,000 (60,000): "Over 80%"; 61,000/75,000 = 0.81333',
-     [('v11_c52_61k', B, 'B25', 61000), ('v11_c52_61k', B, 'C25', 61000 / 75000), ('v11_c52_61k', B, 'D25', 'Over 80% of $75,000'),
+     [('v11_c52_61k', B, 'B25', 61000), ('v11_c52_61k', B, 'C25', 61000 / 75000), ('v11_c52_61k', B, 'D25', 'At or over 80% of $75,000'),  # v3.20 (Athena QA of v3.19, obs 1): the test is >=, so the text now reads "At or over 80%"
       ('v11_c52_61k', B, 'B33', 0)])
 case('R3-6', 'Error in C57 plus text in C50: 2 issues; the error message keeps priority',
      [('v11_err_and_text', B, 'B29', 2), ('v11_err_and_text', B, 'B33', 2), ('v11_err_and_text', B, 'D25', ERR)])
