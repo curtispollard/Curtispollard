@@ -24,7 +24,8 @@ SRC = DIR + f'Sole-Trader GST & BAS Tracker FY2026-27 v{VER}.xlsx'
 OUT = DIR + f'Fair Go tracker v{VER} - tax agent review pack.pdf'
 MD5 = hashlib.md5(open(SRC, 'rb').read()).hexdigest()
 PREPARED = {'3.20': '11 December 2026', '3.21': '12 December 2026'}.get(VER, '9 December 2026')
-REPLY_BY = 'Mon 14 December 2026'
+REPLY_BY = 'Fri 15 January 2027'   # >= 10 business days, clear of the Christmas shutdown, before the Wed 20 Jan 2027 listing
+REPLY_NOTE = 'Fri 18 December 2026'   # send after this date -> move REPLY_BY later
 
 pdfmetrics.registerFont(TTFont('DV', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
 pdfmetrics.registerFont(TTFont('DVB', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))
@@ -70,7 +71,7 @@ W = landscape(A4)[0] - 24 * mm
 # ---- 1. One-page summary -------------------------------------------------------------------------------------------
 story += [P(f'Fair Go tracker v{VER}: tax agent review pack', H1),
           P(f'Sole-Trader GST &amp; BAS Tracker FY2026-27, version {VER} ({BUILT}), rules checked 1–7 December 2026 (Rules &amp; Sources rows are dated 1, 2 and 7 December 2026). '
-            f'Please review and tick the five questions on the last page by <b>{REPLY_BY}</b>. This pack replaces the v3.9 '
+            f'Please review and tick the five questions on the last page by <b>{REPLY_BY}</b>. (Note for Curtis before sending: if this pack goes out after {REPLY_NOTE}, move this date later so the agent still has at least 10 business days outside the Christmas shutdown.) This pack replaces the v3.9 '
             '"Tax office pages to check" sheet: the source list is now the tracker\'s own Rules &amp; Sources tab (page 2), '
             'with a tick box per rule.', B),
           P('What the tracker is', H2),
