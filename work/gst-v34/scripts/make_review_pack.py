@@ -2,7 +2,7 @@
 # a registered tax or BAS agent opens each source, ticks each rule, and signs). Reads the Rules & Sources tab from the
 # shipped tracker (read-only) and writes:
 #   work/store-assets/for-curtis/Fair Go tracker v<VER> - tax agent review pack.pdf
-#   python3 work/gst-v34/scripts/make_review_pack.py 3.19
+#   python3 work/gst-v34/scripts/make_review_pack.py 3.21
 # Worked example figures: case 1 = the Example tab (check.py case 47), case 2 = the example data in the Payhip previews
 # (make_example_previews.py, recalculated by LibreOffice), case 3 = the v3.16 late-invoice tests (check_v316 G1-G5).
 import hashlib, os, sys, openpyxl
@@ -15,14 +15,15 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
 
-VER = sys.argv[1] if len(sys.argv) > 1 else '3.19'
-BUILT = {'3.16': '8 December 2026', '3.17': '9 December 2026', '3.18': '9 December 2026', '3.19': '9 December 2026'}[VER]   # the version's build date (Rules & Sources history)
+VER = sys.argv[1] if len(sys.argv) > 1 else '3.21'
+BUILT = {'3.16': '8 December 2026', '3.17': '9 December 2026', '3.18': '9 December 2026', '3.19': '9 December 2026',
+         '3.20': '11 December 2026', '3.21': '12 December 2026'}[VER]   # the version's build date (Rules & Sources history)
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.normpath(os.path.join(HERE, '..', '..', 'store-assets', 'for-curtis')) + os.sep
 SRC = DIR + f'Sole-Trader GST & BAS Tracker FY2026-27 v{VER}.xlsx'
 OUT = DIR + f'Fair Go tracker v{VER} - tax agent review pack.pdf'
 MD5 = hashlib.md5(open(SRC, 'rb').read()).hexdigest()
-PREPARED = '9 December 2026'
+PREPARED = {'3.20': '11 December 2026', '3.21': '12 December 2026'}.get(VER, '9 December 2026')
 REPLY_BY = 'Mon 14 December 2026'
 
 pdfmetrics.registerFont(TTFont('DV', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
@@ -68,7 +69,7 @@ W = landscape(A4)[0] - 24 * mm
 
 # ---- 1. One-page summary -------------------------------------------------------------------------------------------
 story += [P(f'Fair Go tracker v{VER}: tax agent review pack', H1),
-          P(f'Sole-Trader GST &amp; BAS Tracker FY2026-27, version {VER} ({BUILT}), rules current to 7 December 2026 (Rules &amp; Sources rows are dated 1, 2 and 7 December 2026). '
+          P(f'Sole-Trader GST &amp; BAS Tracker FY2026-27, version {VER} ({BUILT}), rules checked 1–7 December 2026 (Rules &amp; Sources rows are dated 1, 2 and 7 December 2026). '
             f'Please review and tick the five questions on the last page by <b>{REPLY_BY}</b>. This pack replaces the v3.9 '
             '"Tax office pages to check" sheet: the source list is now the tracker\'s own Rules &amp; Sources tab (page 2), '
             'with a tick box per rule.', B),
@@ -176,7 +177,13 @@ tests = [['Suite (re-runnable: bash work/gst-tests/run_all.sh)', 'What it covers
           'result', '26 / 26'],
          ['v3.19 suite', 'Cover "Next due" on a blank file reads "No entries yet" (not "due date passed") until the first '
           'entry or Lodged on date, then the due-date logic runs unchanged; no other formula changed; rules current to '
-          '7 December 2026 in every footer', '20 / 20']]
+          '7 December 2026 in every footer', '20 / 20'],
+         ['v3.20 suite', 'Text, TRUE or FALSE in each Lodged on / Paid on cell is never read as lodged or paid and counts 1 '
+          'issue (keep aside stays); Stop alert on the date cells; "At or over 80%"; lodged but unpaid past the due date says '
+          'so; rules checked 1–7 December 2026', '52 / 52'],
+         ['v3.21 suite', 'A real early payment (e.g. 25 or 30 Jun 2026) counts as paid: keep aside 0, 0 issues; Lodged on '
+          'before 1 Jul 2026 still flagged; each bound tested with real dates (Lodged on from 1 Jul 2026, Paid on from 1 Jan '
+          '2020, both to 31 Dec 2036); all four quarters paid early', '42 / 42']]
 # each version's pack lists the suites that existed for it (v3.19: suite added; totals summed, not typed)
 tests = tests[:1] + [t for t in tests[1:] if not t[0].startswith('v3.') or
                      tuple(int(x) for x in t[0].split()[0][1:].split('.')) <= tuple(int(x) for x in VER.split('.'))]

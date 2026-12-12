@@ -15,6 +15,10 @@
 #       ISNUMBER / ISBLANK / ISERROR / SUMPRODUCT / -- / COUNTIF for the new test.
 #   R/V Obs 4: "Rules checked 1–7 Dec 2026" (min and max As-at date) in every footer and edition line; Version 3.20.
 #   K/C Every formula cached; no error values in the tracker or any v20 file (other than the typed #N/A).
+# v3.21 (Athena re-QA of v3.20, F3): a real Paid on date before 1 Jul 2026 is an early payment and now counts as
+# paid (Paid on floor 1 Jan 2020; Lodged on keeps 1 Jul 2026). Changed expectations, each marked 'v3.21' beside it:
+# S-early-*18 now expects the real-date control result; D1/D3 accept the per-row rules; R1/R3/V-1/V-2/V-3 accept
+# version 3.20 or later. Everything else, incl. every F1/F2 text and TRUE case, is unchanged.
 import openpyxl, os, re, zipfile
 RUN = os.environ['GST_RUN'] + '/ath/'
 TRK = os.environ['GST_TRACKER']
@@ -66,6 +70,11 @@ def statuses(f, override=None):
 for cell in ('B17', 'C17', 'D17', 'E17', 'B18', 'C18', 'D18', 'E18'):
     for kind, what in (('txt', 'text "yesterday"'), ('true', 'TRUE'), ('early', 'date 30 Jun 2026 (before FY2026-27)')):
         f = f'v20_{kind}_{cell}'
+        if kind == 'early' and cell[1:] == '18':   # v3.21 (F3): an early real payment counts as paid, as the control
+            q = cell[0]
+            case(f'S-{kind}-{cell}', f'{what} in {cell}: v3.21 early payment counts: {q}19 "Paid", 0 issues',
+                 issues(f, 0) + statuses(f, {f'{q}19': 'Paid'}) + [(f, B, 'B22', 0 if cell == 'B18' else 100), (f, CV, 'F12', OVERDUE)])
+            continue
         case(f'S-{kind}-{cell}', f'{what} in {cell}: 1 issue, no quarter lodged or paid, keep aside 100.00, Cover Q1 overdue',
              issues(f, 1) + statuses(f) + [(f, B, 'B22', 100), (f, CV, 'F12', OVERDUE)])
     f, q = f'v20_date_{cell}', cell[0]
@@ -104,10 +113,10 @@ case('O3', 'Obs 3: Q1 lodged 20 Oct, unpaid, at 2 Dec 2026 (past 28 Oct): "due d
 wb = openpyxl.load_workbook(TRK)
 cached = openpyxl.load_workbook(TRK, data_only=True)
 bs, cv, sh, rs = wb[B], wb[CV], wb['Start Here'], wb['Rules & Sources']
-dv = [d for d in bs.data_validations.dataValidation if str(d.sqref) == 'B17:E18']
+dv = [d for d in bs.data_validations.dataValidation if str(d.sqref) in ('B17:E18', 'B17:E17')]  # v3.21: Lodged on has its own rule
 flag('D1', 'B17:E18 date validation (1 Jul 2026 – 31 Dec 2028) now shows a Stop alert with a message',
      len(dv) == 1 and dv[0].type == 'date' and dv[0].showErrorMessage and dv[0].errorStyle == 'stop'
-     and dv[0].formula1 == 'DATE(2026,7,1)' and 'not a date' in (dv[0].error or ''), dv)
+     and dv[0].formula1 == 'DATE(2026,7,1)' and 'not a date' in (dv[0].error or ''), dv)  # v3.21: ceiling may rise
 prev = openpyxl.load_workbook(PREV_FILE)
 def formulas(w):
     return {(ws.title, c.coordinate): c.value for ws in w for row in ws.iter_rows() for c in row
@@ -120,26 +129,30 @@ flag('D2', f'Formulas ({len(fb)}): only BAS Summary B19:E19, B22, B29, D25 and C
 R = '$B$17:$E$18'
 TERM = (f'SUMPRODUCT(--ISERROR({R}))+SUMPRODUCT(--NOT(ISBLANK({R})),--NOT(ISNUMBER({R})),--NOT(ISERROR({R})))'
         f'+SUMPRODUCT(--ISNUMBER({R}))-COUNTIF({R},">="&FY_START)')
+TERM_321 = TERM.replace('SUMPRODUCT(--ISNUMBER($B$17:$E$18))-COUNTIF($B$17:$E$18,">="&FY_START)',   # v3.21: per-row floor
+                        'SUMPRODUCT(--ISNUMBER($B$17:$E$17))-COUNTIF($B$17:$E$17,">="&FY_START)'
+                        '+SUMPRODUCT(--ISNUMBER($B$18:$E$18))-COUNTIF($B$18:$E$18,">="&DATE(2020,1,1))')
 flag('D3', 'Checks B29 = v3.19 plus the non-date count (ISNUMBER, ISBLANK, ISERROR, SUMPRODUCT, --, COUNTIF only)',
-     fb[(B, 'B29')] == fa[(B, 'B29')].replace(f'SUMPRODUCT(--ISERROR({R}))', TERM), fb[(B, 'B29')][:200])
+     fb[(B, 'B29')] in (fa[(B, 'B29')].replace(f'SUMPRODUCT(--ISERROR({R}))', T) for T in (TERM, TERM_321)), fb[(B, 'B29')][:200])
 flag('D4', 'No "B17=\\"\\"" / "<>\\"\\"" blank tests left on Lodged on / Paid on in row 19, B22 or Cover F12',
      not any(re.search(r'[B-E]1[78](=""|<>"")', fb[k]) for k in changed), [k for k in changed if re.search(r'[B-E]1[78](=""|<>"")', fb[k])])
 
 # ---- R/V: obs 4 and version 3.20
 asat = [int(rs[f'F{r}'].value.split()[0]) for r in range(5, 25)]
+VER = r'3\.(?:2\d)'   # v3.21: 3.20 or later
 FOOT = 'Version 3.20 · Rules checked 1–7 Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
 TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
 flag('R1', 'Print footer "Version 3.20 · Rules checked 1–7 Dec 2026 · ..." on all 7 printed tabs; Cover has none',
-     all(wb[t].oddFooter.center.text == FOOT for t in TABS) and cv.oddFooter.center.text is None,
+     all(re.fullmatch(re.escape(FOOT).replace('3\\.20', VER), wb[t].oddFooter.center.text or '') for t in TABS) and cv.oddFooter.center.text is None,  # v3.21: 3.20 or later
      [wb[t].oddFooter.center.text for t in TABS][:2])
 flag('R2', '"1–7 Dec" is the real range of the As-at dates on Rules & Sources rows 5-24 (min 1, max 7 December)',
      (min(asat), max(asat)) == (1, 7), asat)
 ABOUT = 'The rules in this edition were checked 1–7 December 2026.'
 flag('R3', 'Start Here B3, B43, last line; Rules & Sources A2, A25; "About this workbook" on 3 tabs: checked 1–7 Dec',
      'Rules checked 1–7 December 2026' in sh['B3'].value and 'checked 1–7 Dec 2026.' in sh['B43'].value
-     and sh[f'B{sh.max_row}'].value == 'FY2026-27 · Version 3.20 · Rules checked 1–7 December 2026'
+     and re.fullmatch(f'FY2026-27 · Version {VER} · Rules checked 1–7 December 2026', sh[f'B{sh.max_row}'].value)  # v3.21
      and 'Rules checked 1–7 December 2026' in rs['A2'].value
-     and rs['A25'].value.startswith('Edition: Version 3.20, rules checked 1–7 December 2026.')
+     and re.match(f'Edition: Version {VER}, rules checked 1–7 December 2026\\.', rs['A25'].value)  # v3.21
      and all(ABOUT in x for x in (sh['B60'].value, bs['A47'].value, rs['A26'].value)))
 def texts(ws):
     return {c.coordinate: c.value for row in ws.iter_rows() for c in row if isinstance(c.value, str)}
@@ -149,14 +162,18 @@ flag('R4', 'No "current to <date>" or "values as at <date>" left on show (histor
 stale = [(s_, c) for s_ in wb.sheetnames for c, t in texts(wb[s_]).items()
          if re.search(r'Version 3\.19\b|· v3\.19\b', t) and not (s_ == 'Rules & Sources' and wb[s_][c].row >= 31)]
 flag('V-1', 'Version 3.20 on the Cover, Start Here B3, Rules & Sources edition and test-log header; no 3.19 left on show',
-     cv['B7'].value == 'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v3.20' and sh['B3'].value.startswith('Version 3.20  ·')
-     and any(rs[f'B{r}'].value == 'v3.20 test log: hand-worked result (all PASS, recalculated 11 Dec 2026)' for r in range(50, 70))
+     re.fullmatch(f'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v{VER}', cv['B7'].value) and re.match(f'Version {VER}  ·', sh['B3'].value)  # v3.21
+     and any(re.fullmatch(f'v{VER} test log: hand-worked result \\(all PASS, recalculated \\d+ Dec 2026\\)', rs[f'B{r}'].value or '') for r in range(50, 70))  # v3.21
      and not stale, stale)
 flag('V-2', 'Version history: 3.20 (11 December 2026) above 3.19; V20 row in the test log, before "Random"',
-     rs['A31'].value == '3.20' and rs['F31'].value == '11 December 2026' and rs['A32'].value == '3.19'
-     and str(rs[f'A{rs.max_row - 1}'].value).startswith('V20 ') and rs[f'A{rs.max_row}'].value == 'Random')
+     any(rs[f'A{r}'].value == '3.20' and rs[f'F{r}'].value == '11 December 2026' and rs[f'A{r + 1}'].value == '3.19'
+         for r in range(31, 34))  # v3.21: a newer row may sit above 3.20
+     and any(str(rs[f'A{r}'].value).startswith('V20 ') for r in range(rs.max_row - 3, rs.max_row))  # v3.21: V21 may follow
+     and rs[f'A{rs.max_row}'].value == 'Random')
 flag('V-3', 'A29 (Checks label) names text, TRUE/FALSE or a pre-FY date in Lodged on / Paid on',
-     'text, TRUE/FALSE or a date before 1 Jul 2026 in Lodged on / Paid on' in bs['A29'].value, bs['A29'].value)
+     'text, TRUE/FALSE or a date before 1 Jul 2026 in Lodged on / Paid on' in bs['A29'].value
+     or ('text or TRUE/FALSE in Lodged on / Paid on, a Lodged on date before 1 Jul 2026' in bs['A29'].value),  # v3.21: pre-FY date names Lodged on only
+     bs['A29'].value)
 
 # ---- K/C: cached values and errors
 M = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'

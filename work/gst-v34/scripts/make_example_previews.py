@@ -11,12 +11,12 @@
 #   - renders with pdftoppm and scales each image to 1600 px wide
 # Outputs (work/store-assets/for-curtis/): preview-v<VER>-cover.png, preview-v<VER>-bas-summary.png,
 # preview-v<VER>-income.png, preview-v<VER>-expenses.png
-#   python3 work/gst-v34/scripts/make_example_previews.py 3.19
+#   python3 work/gst-v34/scripts/make_example_previews.py 3.21
 import datetime as dt, os, shutil, subprocess, sys, tempfile, openpyxl
 from openpyxl.styles import Alignment
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-VERSION = sys.argv[1] if len(sys.argv) > 1 else '3.19'
+VERSION = sys.argv[1] if len(sys.argv) > 1 else '3.21'
 TODAY = '2026-10-12'
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.normpath(os.path.join(HERE, '..', '..', 'store-assets', 'for-curtis')) + os.sep
@@ -89,7 +89,7 @@ for r in (25, 26):
     for c in bas[f'A{r}:B{r}'][0]:
         a = c.alignment
         c.alignment = Alignment(horizontal=a.horizontal, vertical='center', wrap_text=a.wrap_text, indent=a.indent)
-for r, h in {7: 30, 11: 30, 34: 30, 12: 44, 15: 58, 16: 58, 19: 30, 29: 66, 35: 30, 37: 58}.items():
+for r, h in {7: 30, 11: 30, 34: 30, 12: 44, 15: 58, 16: 58, 19: 30, 29: 92, 35: 30, 37: 58}.items():
     bas.row_dimensions[r].height = h
 bas.column_dimensions['C'].width = 17
 page(bas, 'A1:G41')
