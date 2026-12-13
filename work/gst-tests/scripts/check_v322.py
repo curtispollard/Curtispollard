@@ -17,6 +17,11 @@
 #       B19:E19 labels take the Due date passed / Due soon colours.
 #   R/V Version 3.22 on every printed tab and edition line; history row; V22 row; A29 and G19 wording.
 #   K/C Every formula cached; no error values in the tracker or in any v22 file at any date.
+# v3.23 (Athena final QA of v3.22, obs 1 and 2): past its due date, a quarter with entries and no Lodged on date counts
+# 1 issue whether or not it is paid, and C33 names it ('BAS past due, not lodged: Q1 (see row 19)'; several quarters
+# 'Q1, Q2, ...'). Changed expectations, each marked 'v3.23': U-none after the due date (0 -> 1 issue); the C33 text of
+# every case whose only issues are past-due unlodged quarters; D1/D3 accept the v3.23 B29 and C33; R1/V-1/V-2/V-3
+# accept version 3.22 or later and the v3.23 A29 wording. Every count of a paid-not-lodged case is unchanged.
 import openpyxl, os, re, zipfile
 import xml.etree.ElementTree as ET
 RUN = os.environ['GST_RUN'] + '/v22/'
@@ -50,9 +55,11 @@ def cv_pnl(n, passed): return f'Q{n} BAS paid, not lodged · {DUE[n]}' + (' · d
 def cv_open(n, passed): return f'Q{n} BAS · {DUE[n]}' + (' · due date passed – lodge when ready' if passed else '')
 def cv_lnp(n, passed): return f'Q{n} BAS lodged – payment due {DUE[n]}' + (' · due date passed – pay when ready' if passed else '')
 CLEAR, ATTN = 'All clear', 'Rows need attention: see the tabs'
-def issues(f, n): return [(f, B, 'B29', n), (f, B, 'B33', n), (f, B, 'C33', CLEAR if n == 0 else ATTN)]
-def q1(f, status, keep, n, cover, sale=True):
-    out = [(f, B, 'B19', status), (f, B, 'B22', keep), (f, CV, 'F12', cover)] + issues(f, n)
+def issues(f, n, late=''):   # v3.23: late = the quarters past due, not lodged, when they are all the issues
+    return [(f, B, 'B29', n), (f, B, 'B33', n),
+            (f, B, 'C33', CLEAR if n == 0 else f'BAS past due, not lodged: {late} (see row 19)' if late else ATTN)]
+def q1(f, status, keep, n, cover, sale=True, late=''):
+    out = [(f, B, 'B19', status), (f, B, 'B22', keep), (f, CV, 'F12', cover)] + issues(f, n, late)
     if sale: out += [(f, B, 'B8', 1100), (f, B, 'B11', 100), (f, B, 'B13', 100)]
     return out
 
@@ -63,14 +70,14 @@ PLAN = {'2026-10-01': (PNL, 'Upcoming', False), '2026-10-20': (SOON, 'Due soon',
         '2026-12-02': (PASSED, 'Due date passed', True), '2027-09-01': (PASSED, 'Due date passed', True)}
 for d, (pnl, none, passed) in PLAN.items():
     case(f'P-{d}', f'Paid 30 Jun 2026, Lodged on blank, today {d}: "{pnl}", keep aside 0, {int(passed)} issue(s), Cover '
-         f'"paid, not lodged"{" · due date passed" if passed else ""}', d, q1('v22_pnl', pnl, 0, int(passed), cv_pnl(1, passed)))
+         f'"paid, not lodged"{" · due date passed" if passed else ""}', d, q1('v22_pnl', pnl, 0, int(passed), cv_pnl(1, passed), late='Q1' if passed else ''))   # v3.23: C33 names Q1
     case(f'U-lnp-{d}', f'Lodged 1 Oct 2026, not paid, today {d}: "Lodged, not paid", keep aside 100, 0 issues (unchanged)',
          d, q1('v22_lnp', 'Lodged, not paid', 100, 0, cv_lnp(1, passed)))
     nxt = cv_open(2, True) if d == '2027-09-01' else cv_open(2, False)   # 1 Sep 2027: Q2 (no entries) is past due
     case(f'U-both-{d}', f'Lodged 1 Oct and paid 30 Jun 2026, today {d}: "Paid", keep aside 0, 0 issues (unchanged)',
          d, q1('v22_both', 'Paid', 0, 0, nxt))
-    case(f'U-none-{d}', f'No Lodged on or Paid on date, today {d}: "{none}", keep aside 100, 0 issues (unchanged)',
-         d, q1('v22_neither', none, 100, 0, cv_open(1, passed)))
+    case(f'U-none-{d}', f'No Lodged on or Paid on date, today {d}: "{none}", keep aside 100, {int(passed)} issue(s) (v3.23: was 0)',
+         d, q1('v22_neither', none, 100, int(passed), cv_open(1, passed), late='Q1' if passed else ''))   # v3.23: counted once past due
 # other quarters are untouched by the Q1 dates
 case('P-other', 'Paid-not-lodged Q1 at 2 Dec 2026: Q2-Q4 still "Upcoming"', '2026-12-02',
      [('v22_pnl', B, f'{q}19', 'Upcoming') for q in 'CDE'])
@@ -89,7 +96,7 @@ for k, what in (('textlodged', 'text "yesterday"'), ('truelodged', 'TRUE'), ('pr
 f = 'v22_pnl_refund'
 case('E-refund', 'Refund quarter (1B 20 only), refund date 1 Oct 2026, Lodged on blank: "Refund due", status '
      f'"{PASSED}", 1 issue, keep aside 0', D2,
-     [(f, B, 'B12', 20), (f, B, 'B13', -20), (f, B, 'B14', 'Refund due')] + q1(f, PASSED, 0, 1, cv_pnl(1, True), sale=False))
+     [(f, B, 'B12', 20), (f, B, 'B13', -20), (f, B, 'B14', 'Refund due')] + q1(f, PASSED, 0, 1, cv_pnl(1, True), sale=False, late='Q1'))   # v3.23
 case('E-refund-soon', 'Same refund quarter on 20 Oct 2026: "due soon", 0 issues', '2026-10-20',
      q1(f, SOON, 0, 0, cv_pnl(1, False), sale=False))
 
@@ -109,20 +116,20 @@ case('Q2-before', 'Q1 lodged and paid; Q2 sale $2,200 paid 25 Nov 2026, not lodg
      + issues(f, 0))
 case('Q2-after', 'Same at 1 Sep 2027: C19 "due date passed", 1 issue; Q3/Q4 have no entries', '2027-09-01',
      [(f, B, 'B19', 'Paid'), (f, B, 'C19', PASSED), (f, B, 'D19', 'No entries: add rows or lodge nil'),
-      (f, B, 'E19', 'No entries: add rows or lodge nil'), (f, B, 'B22', 0), (f, CV, 'F12', cv_pnl(2, True))] + issues(f, 1))
+      (f, B, 'E19', 'No entries: add rows or lodge nil'), (f, B, 'B22', 0), (f, CV, 'F12', cv_pnl(2, True))] + issues(f, 1, 'Q2'))   # v3.23
 for n, q in enumerate('BCDE', 1):
     f = f'v22_all4_pnl_{q}'
     st = {f'{x}19': 'Paid' for x in 'BCDE'}; st[f'{q}19'] = PASSED
     case(f'Q-all4-{q}', f'All 4 quarters owe GST, all paid 25 Jun 2026, all lodged except Q{n}, at 1 Sep 2027: {q}19 '
          f'"{PASSED}", 1 issue, keep aside 0, Cover names Q{n}', '2027-09-01',
-         [(f, B, k, x) for k, x in st.items()] + [(f, B, 'B22', 0), (f, CV, 'F12', cv_pnl(n, True))] + issues(f, 1))
+         [(f, B, k, x) for k, x in st.items()] + [(f, B, 'B22', 0), (f, CV, 'F12', cv_pnl(n, True))] + issues(f, 1, f'Q{n}'))   # v3.23
 f = 'v22_all4_pnl'
 case('Q-all4-none-late', 'All 4 paid 25 Jun 2026, none lodged, at 1 Sep 2027: all "due date passed", 4 issues',
      '2027-09-01', [(f, B, f'{q}19', PASSED) for q in 'BCDE'] + [(f, B, 'B22', 0), (f, CV, 'F12', cv_pnl(1, True))]
-     + issues(f, 4))
+     + issues(f, 4, 'Q1, Q2, Q3, Q4'))   # v3.23
 case('Q-all4-none-dec', 'Same at 2 Dec 2026: only Q1 is past due (1 issue); Q2-Q4 "Paid, not lodged"', D2,
      [(f, B, 'B19', PASSED)] + [(f, B, f'{q}19', PNL) for q in 'CDE'] + [(f, B, 'B22', 0), (f, CV, 'F12', cv_pnl(1, True))]
-     + issues(f, 1))
+     + issues(f, 1, 'Q1'))   # v3.23
 case('Q-all4-none-oct', 'Same at 20 Oct 2026: Q1 "due soon", 0 issues', '2026-10-20',
      [(f, B, 'B19', SOON)] + [(f, B, f'{q}19', PNL) for q in 'CDE'] + issues(f, 0))
 
@@ -137,7 +144,8 @@ def formulas(w):
 fa, fb = formulas(prev), formulas(wb)
 changed = sorted(k for k in set(fa) | set(fb) if fa.get(k) != fb.get(k))
 flag('D1', f'Formulas ({len(fb)}): only BAS Summary B19:E19, B29 and Cover F12 differ from v3.21',
-     changed == sorted([(B, 'B19'), (B, 'C19'), (B, 'D19'), (B, 'E19'), (B, 'B29'), (CV, 'F12')]), changed)
+     changed in (sorted([(B, 'B19'), (B, 'C19'), (B, 'D19'), (B, 'E19'), (B, 'B29'), (CV, 'F12')]),
+                 sorted([(B, 'B19'), (B, 'C19'), (B, 'D19'), (B, 'E19'), (B, 'B29'), (B, 'C33'), (CV, 'F12')])), changed)  # v3.23: + C33
 P = 'AND(ISNUMBER({q}18),{q}18>=DATE(2020,1,1))'
 L = 'AND(ISNUMBER({q}17),{q}17>=FY_START)'
 ok = True
@@ -150,8 +158,12 @@ flag('D2', 'Each B19:E19 = v3.21 with only the "Paid" branch split by Lodged on 
 ANCHOR = '+SUMPRODUCT(--ISNUMBER($B$18:$E$18))-COUNTIF($B$18:$E$18,">="&DATE(2020,1,1))'
 TERM = ''.join(f'+IFERROR(--AND(GST_REG<>"No",{P.format(q=q)},ISBLANK({q}17),OR({q}8<>0,{q}12<>0),TODAY()>{q}7),0)'
                for q in 'BCDE')
+TERM_323 = ''.join(   # v3.23: Paid on blank OR real (was: real only); one rule for paid and unpaid quarters
+    f'+IFERROR(--AND(GST_REG<>"No",ISBLANK({q}17),OR(ISBLANK({q}18),{P.format(q=q)}),OR({q}8<>0,{q}12<>0),TODAY()>{q}7),0)'
+    for q in 'BCDE')
 flag('D3', 'Checks B29 = v3.21 plus one IFERROR(--AND(...)) term per quarter: registered, paid, Lodged on blank, '
-     'entries, past the due date', fb.get((B, 'B29')) == fa[(B, 'B29')].replace(ANCHOR, ANCHOR + TERM), fb.get((B, 'B29'), '')[-400:])
+     'entries, past the due date', fb.get((B, 'B29')) in (fa[(B, 'B29')].replace(ANCHOR, ANCHOR + T) for T in (TERM, TERM_323)),  # v3.23
+     fb.get((B, 'B29'), '')[-400:])
 f12 = fa[(CV, 'F12')]
 for n, q in enumerate('BCDE', 1):
     S = f"'BAS Summary'!{q}"
@@ -173,10 +185,12 @@ flag('D5', 'B19:E19 colours: "Paid, not lodged: due date passed" as "Due date pa
      {k: look(x) for k, x in rules.items()})
 
 # ---- R/V: version 3.22 and wording
+VER = r'3\.(?:2[2-9])'   # v3.23: 3.22 or later
 FOOT = 'Version 3.22 · Rules checked 1–7 Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
 TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
 flag('R1', 'Print footer "Version 3.22 · Rules checked 1–7 Dec 2026 · ..." on all 7 printed tabs; Cover has none',
-     all(wb[t].oddFooter.center.text == FOOT for t in TABS) and cv.oddFooter.center.text is None,
+     all(re.fullmatch(re.escape(FOOT).replace('3\\.22', VER), wb[t].oddFooter.center.text or '') for t in TABS)  # v3.23
+     and cv.oddFooter.center.text is None,
      [wb[t].oddFooter.center.text for t in TABS][:2])
 def texts(ws):
     return {c.coordinate: c.value for row in ws.iter_rows() for c in row if isinstance(c.value, str)}
@@ -184,18 +198,21 @@ stale = [(s_, c) for s_ in wb.sheetnames for c, t in texts(wb[s_]).items()
          if re.search(r'Version 3\.21\b|· v3\.21\b', t) and not (s_ == 'Rules & Sources' and wb[s_][c].row >= 31)]
 flag('V-1', 'Version 3.22 on the Cover, Start Here B3 and last line, Rules & Sources edition and test-log header; no '
      '3.21 left on show',
-     cv['B7'].value == 'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v3.22' and sh['B3'].value.startswith('Version 3.22  ·')
-     and sh[f'B{sh.max_row}'].value == 'FY2026-27 · Version 3.22 · Rules checked 1–7 December 2026'
-     and rs['A25'].value.startswith('Edition: Version 3.22, rules checked 1–7 December 2026.')
-     and any(rs[f'B{r}'].value == 'v3.22 test log: hand-worked result (all PASS, recalculated 13 Dec 2026)' for r in range(50, 70))
+     re.fullmatch(f'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v{VER}', cv['B7'].value) and re.match(f'Version {VER}  ·', sh['B3'].value)  # v3.23
+     and re.fullmatch(f'FY2026-27 · Version {VER} · Rules checked 1–7 December 2026', sh[f'B{sh.max_row}'].value)  # v3.23
+     and re.match(f'Edition: Version {VER}, rules checked 1–7 December 2026\\.', rs['A25'].value)  # v3.23
+     and any(re.fullmatch(f'v{VER} test log: hand-worked result \\(all PASS, recalculated 13 Dec 2026\\)', rs[f'B{r}'].value or '') for r in range(50, 70))  # v3.23
      and not stale, stale)
+log = [str(rs[f'A{r}'].value) for r in range(50, rs.max_row + 1)]
 flag('V-2', 'History: 3.22 (13 December 2026) above 3.21; V22 row before "Random"',
-     rs['A31'].value == '3.22' and rs['F31'].value == '13 December 2026' and rs['A32'].value == '3.21'
-     and 'Paid, not lodged' in rs['B31'].value
-     and str(rs[f'A{rs.max_row - 1}'].value).startswith('V22 ') and rs[f'A{rs.max_row}'].value == 'Random', rs['B31'].value)
-flag('V-3', 'A29 says a paid quarter with entries and no Lodged on date after its due date is counted; G19 explains '
-     '"Paid, not lodged"; row 29 tall enough (136)',
-     'paid but has no Lodged on date after its due date' in bs['A29'].value and bs.row_dimensions[29].height == 136
+     any(rs[f'A{r}'].value == '3.22' and rs[f'F{r}'].value == '13 December 2026' and rs[f'A{r + 1}'].value == '3.21'
+         and 'Paid, not lodged' in rs[f'B{r}'].value for r in range(31, 40))   # v3.23: a newer row may sit above
+     and any(x.startswith('V22 ') for x in log) and rs[f'A{rs.max_row}'].value == 'Random', rs['B31'].value)  # v3.23: V23 may follow
+flag('V-3', 'A29 says a quarter with entries and no Lodged on date after its due date is counted (v3.22: a paid one; '
+     'v3.23: paid or not); G19 explains "Paid, not lodged"; row 29 tall enough (136)',
+     ('paid but has no Lodged on date after its due date' in bs['A29'].value
+      or 'has no Lodged on date after its due date, paid or not' in bs['A29'].value)   # v3.23
+     and bs.row_dimensions[29].height == 136
      and 'Paid, not lodged = a Paid on date but no Lodged on date' in bs['G19'].value, bs['A29'].value[-200:])
 
 # ---- K/C: cached values and errors

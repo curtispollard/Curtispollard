@@ -57,12 +57,16 @@ case('N14-1', 'Athena T2: C50 = TRUE (pasted logical): 1 issue, not All clear', 
 case('N14-2', 'C46 = TRUE and C57 = FALSE: one issue per cell = 2', flagged('v12_two_logical', 2, TXT_S))
 case('N14-3', 'B26 = TRUE: 1 issue; never "Under $75,000"', flagged('v12_b26_true', 1, TXT_B))
 # ---- Class sweep: TRUE in a number-entry row cell is flagged and its figures stay blank (numeric controls beside)
+# v3.23: B33 = 1 + 1 if Q1 has entries (G1 or 1B not 0) and is past due unlodged. Excel's SUMIFS skips the TRUE, so
+# G1 = 0, the status reads "No entries" and B33 = 1; LibreOffice reads the TRUE as 1 in G1 (B8 = 1, the known LO quirk),
+# so Q1 has an entry, is not lodged after 28 Oct 2026 and B33 = 2. B11 (1A) is 0 on both.
+SW1 = 1 + (1 if v('v12_inc_e_true', B, 'B8') not in (0, None) else 0)
 case('SW-1', 'Income E5 = TRUE: "Amount is not a number", GST and ex-GST blank, Q1 1A 0, 1 issue',
      [('v12_inc_e_true', I, 'J5', 'Amount is not a number'), ('v12_inc_e_true', I, 'G5', ''), ('v12_inc_e_true', I, 'H5', ''),
-      ('v12_inc_e_true', B, 'B11', 0), ('v12_inc_e_true', B, 'B35', 1), ('v12_inc_e_true', B, 'B33', 1)])
+      ('v12_inc_e_true', B, 'B11', 0), ('v12_inc_e_true', B, 'B35', 1), ('v12_inc_e_true', B, 'B33', SW1)])
 case('SW-2', 'Control: Income E5 = 1,100 taxable on 15 Jul 2026: GST 1,100/11 = 100, ex-GST 1,000; Q1 G1 1,100, 1A 100; 0 issues',
      [('v12_inc_e_num', I, 'J5', 'OK'), ('v12_inc_e_num', I, 'G5', 100), ('v12_inc_e_num', I, 'H5', 1000),
-      ('v12_inc_e_num', B, 'B8', 1100), ('v12_inc_e_num', B, 'B11', 100), ('v12_inc_e_num', B, 'B33', 0)])
+      ('v12_inc_e_num', B, 'B8', 1100), ('v12_inc_e_num', B, 'B11', 100), ('v12_inc_e_num', B, 'B33', 1)])   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
 case('SW-3', 'Expenses E5 = TRUE: "Amount is not a number", credit, cost and G11 blank, Q1 1B 0 and G11 0, 1 issue',
      [('v12_exp_e_true', E, 'M5', 'Amount is not a number'), ('v12_exp_e_true', E, 'J5', ''), ('v12_exp_e_true', E, 'K5', ''),
       ('v12_exp_e_true', E, 'R5', ''), ('v12_exp_e_true', B, 'B12', 0), ('v12_exp_e_true', B, 'B16', 0),
@@ -72,12 +76,12 @@ case('SW-4', 'Expenses G5 (business use) = TRUE on a $110 purchase: flagged, no 
       ('v12_exp_g_true', B, 'B12', 0), ('v12_exp_g_true', B, 'B35', 1), ('v12_exp_g_true', B, 'B33', 1)])
 case('SW-5', 'Control: G5 = 50% on $110: credit 110/11 x 50% = 5; cost 110 x 50% - 5 = 50; G11 55; 0 issues',
      [('v12_exp_g_half', E, 'M5', 'OK'), ('v12_exp_g_half', E, 'J5', 5), ('v12_exp_g_half', E, 'K5', 50),
-      ('v12_exp_g_half', B, 'B12', 5), ('v12_exp_g_half', B, 'B16', 55), ('v12_exp_g_half', B, 'B33', 0)])
+      ('v12_exp_g_half', B, 'B12', 5), ('v12_exp_g_half', B, 'B16', 55), ('v12_exp_g_half', B, 'B33', 1)])   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
 case('SW-6', 'Expenses Q5 (invoice GST) = TRUE on $110: "Invoice GST is not a number", no credit, 1 issue',
      [('v12_exp_q_true', E, 'M5', 'Invoice GST is not a number'), ('v12_exp_q_true', E, 'J5', ''),
       ('v12_exp_q_true', B, 'B12', 0), ('v12_exp_q_true', B, 'B35', 1), ('v12_exp_q_true', B, 'B33', 1)])
 case('SW-7', 'Control: Q5 = 10 on $110 (10 <= 110/11 + 0.01): credit 10, 0 issues',
-     [('v12_exp_q_num', E, 'M5', 'OK'), ('v12_exp_q_num', E, 'J5', 10), ('v12_exp_q_num', B, 'B12', 10), ('v12_exp_q_num', B, 'B33', 0)])
+     [('v12_exp_q_num', E, 'M5', 'OK'), ('v12_exp_q_num', E, 'J5', 10), ('v12_exp_q_num', B, 'B12', 10), ('v12_exp_q_num', B, 'B33', 1)])   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
 # ---- R3b structure: Stop alert on B26 in the tracker itself
 wb = openpyxl.load_workbook(os.environ['GST_TRACKER'])
 dvs = [d for d in wb[B].data_validations.dataValidation if str(d.sqref) == 'B26']

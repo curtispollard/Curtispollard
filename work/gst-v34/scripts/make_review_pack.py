@@ -2,7 +2,7 @@
 # a registered tax or BAS agent opens each source, ticks each rule, and signs). Reads the Rules & Sources tab from the
 # shipped tracker (read-only) and writes:
 #   work/store-assets/for-curtis/Fair Go tracker v<VER> - tax agent review pack.pdf
-#   python3 work/gst-v34/scripts/make_review_pack.py 3.22
+#   python3 work/gst-v34/scripts/make_review_pack.py 3.23
 # Worked example figures: case 1 = the Example tab (check.py case 47), case 2 = the example data in the Payhip previews
 # (make_example_previews.py, recalculated by LibreOffice), case 3 = the v3.16 late-invoice tests (check_v316 G1-G5).
 import hashlib, os, sys, openpyxl
@@ -15,15 +15,15 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
 
-VER = sys.argv[1] if len(sys.argv) > 1 else '3.22'
+VER = sys.argv[1] if len(sys.argv) > 1 else '3.23'
 BUILT = {'3.16': '8 December 2026', '3.17': '9 December 2026', '3.18': '9 December 2026', '3.19': '9 December 2026',
-         '3.20': '11 December 2026', '3.21': '12 December 2026', '3.22': '13 December 2026'}[VER]   # the version's build date (Rules & Sources history)
+         '3.20': '11 December 2026', '3.21': '12 December 2026', '3.22': '13 December 2026', '3.23': '13 December 2026'}[VER]   # the version's build date (Rules & Sources history)
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.normpath(os.path.join(HERE, '..', '..', 'store-assets', 'for-curtis')) + os.sep
 SRC = DIR + f'Sole-Trader GST & BAS Tracker FY2026-27 v{VER}.xlsx'
 OUT = DIR + f'Fair Go tracker v{VER} - tax agent review pack.pdf'
 MD5 = hashlib.md5(open(SRC, 'rb').read()).hexdigest()
-PREPARED = {'3.20': '11 December 2026', '3.21': '12 December 2026', '3.22': '13 December 2026'}.get(VER, '9 December 2026')
+PREPARED = {'3.20': '11 December 2026', '3.21': '12 December 2026', '3.22': '13 December 2026', '3.23': '13 December 2026'}.get(VER, '9 December 2026')
 REPLY_BY = 'Fri 15 January 2027'   # >= 10 business days, clear of the Christmas shutdown, before the Wed 20 Jan 2027 listing
 REPLY_NOTE = 'Fri 18 December 2026'   # send after this date -> move REPLY_BY later
 
@@ -187,7 +187,11 @@ tests = [['Suite (re-runnable: bash work/gst-tests/run_all.sh)', 'What it covers
           '2020, both to 31 Dec 2036); all four quarters paid early', '42 / 42'],
          ['v3.22 suite', 'Paid but not lodged reads "Paid, not lodged" (with "due soon" or "due date passed"), on BAS Summary '
           'and the Cover; 1 issue only once the due date has passed and the quarter has entries; tested before, on and after '
-          'each due date; lodged-not-paid, both dates and neither date unchanged', '55 / 55']]
+          'each due date; lodged-not-paid, both dates and neither date unchanged', '55 / 55'],
+         ['v3.23 suite', 'One rule for an overdue BAS: after its due date, a quarter with entries and no Lodged on date '
+          'counts 1 issue whether or not it is paid (on the due date itself, 0); a bad date cell is still counted once; the '
+          'Checks total names the cause ("BAS past due, not lodged: Q1 (see row 19)"); tested on, the day after and long after '
+          'the due date', '57 / 57']]
 # each version's pack lists the suites that existed for it (v3.19: suite added; totals summed, not typed)
 tests = tests[:1] + [t for t in tests[1:] if not t[0].startswith('v3.') or
                      tuple(int(x) for x in t[0].split()[0][1:].split('.')) <= tuple(int(x) for x in VER.split('.'))]

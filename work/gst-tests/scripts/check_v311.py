@@ -36,10 +36,10 @@ S1HAND = {'B8': 3080, 'C8': 6050, 'B11': 200, 'C11': 560, 'B12': 105, 'C12': 637
 # v3.17 (v3.16 sign-off P2): S1's negative Q2 G11 (-44) is now counted in Checks row 37, so issues = 2 + 1 = 3.
 # v3.18: S1's negative Q2 G11 counts only on full reporting (Settings C23; default Simpler BAS): issues 1 + 1 = 2 there.
 G11_NEG = 0 if v('v11_s1_c50_text', 'Settings', 'C23') == 'Simpler BAS' else 1
-case('R3-2', f'S1 + C50 text: S1 hand labels unchanged, every BAS label equals S1, issues {1 + G11_NEG} (S1) + 1, turnover 7,850',
+case('R3-2', f'S1 + C50 text: S1 hand labels unchanged, every BAS label equals S1, issues {2 + G11_NEG} (S1) + 1, turnover 7,850',
      [('v11_s1_c50_text', B, c, x) for c, x in S1HAND.items()]
      + [('v11_s1_c50_text', B, f'{c}{r}', v('s1', B, f'{c}{r}')) for r in (8, 11, 12, 15, 16) for c in 'BCDE']
-     + [('v11_s1_c50_text', B, 'B29', 1), ('v11_s1_c50_text', B, 'B33', 2 + G11_NEG), ('v11_s1_c50_text', B, 'B25', 7850),
+     + [('v11_s1_c50_text', B, 'B29', 2), ('v11_s1_c50_text', B, 'B33', 3 + G11_NEG), ('v11_s1_c50_text', B, 'B25', 7850),   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
         ('v11_s1_c50_text', B, 'D25', TXT)])
 case('R3-3', 'Text in C46 and C57: one issue per cell = 2', [('v11_two_text', B, 'B29', 2), ('v11_two_text', B, 'B33', 2),
      ('v11_two_text', B, 'D25', TXT)])

@@ -66,7 +66,7 @@ case(31, 'Q3 BAS (E1+E3)', 'Credit note -$110 + car', [(A,B,'D11',310.00),(A,B,'
 case(32, 'Q4 BAS (E3)', 'Q4 sales 3,630, -$3,300 refund of Q3 sale', [(A,B,'E8',3630),(A,B,'E11',330),(A,B,'E12',330),(A,B,'E13',0)])
 case(33, 'Whole dollars', 'Q2 2,532.55/223.87/6,413.00; -150.40', [(A,B,'C39',2532),(A,B,'C40',223),(A,B,'C41',6413),('N_negative',B,'B8',-150.40),('N_negative',B,'B39',-150)])
 case(34, 'Year-end', '30 Jun 2027 23:30; 1 Jul 2027; 30 Jun 2026', [(A,I,'I19','Q4'),(A,I,'J20','Date outside FY'),(A,I,'J21','Date outside FY'),(A,E,'L23','Q4'),(A,E,'M24','Date outside FY')])
-case(35, 'Blank / bad rows', 'Blank, no date, text amount, no treatment', [(A,I,'J25',''),(A,I,'J22','Add a date'),(A,I,'J23','Amount is not a number'),(A,I,'J24','Pick GST treatment'),(A,B,'B33',10)])
+case(35, 'Blank / bad rows', 'Blank, no date, text amount, no treatment', [(A,I,'J25',''),(A,I,'J22','Add a date'),(A,I,'J23','Amount is not a number'),(A,I,'J24','Pick GST treatment'),(A,B,'B33',11)])   # v3.23: 10 row issues + 1 Q1 BAS past due, not lodged (Q1 has entries, no Lodged on, today 2 Dec 2026)
 case(36, 'Due dates', 'Q1 to Q4', [(A,B,'B7',D(2026,10,28)),(A,B,'C7',D(2027,3,1)),(A,B,'D7',D(2027,4,28)),(A,B,'E7',D(2027,7,28))])
 case(37, 'Online concession', 'Self-lodger online dates', [(A,'Settings','F16',D(2026,11,11)),(A,'Settings','F17','No extra time (already extended)'),(A,'Settings','F18',D(2027,5,12)),(A,'Settings','F19',D(2027,8,11))])
 case(38, 'Status', 'As at 2 Dec 2026', [(A,B,'B19','Due date passed'),(A,B,'C19','Upcoming')])

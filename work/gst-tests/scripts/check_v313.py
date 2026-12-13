@@ -37,6 +37,8 @@ def flagged(f, n, d25):
     return [(f, B, 'B29', n), (f, B, 'B33', n), (f, B, 'C33', ROWS), (f, B, 'D25', d25)]
 def clear(f):
     return [(f, B, 'B29', 0), (f, B, 'B33', 0), (f, B, 'C33', CLEAR)]
+def q1_late(f):   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
+    return [(f, B, 'B29', 1), (f, B, 'B33', 1), (f, B, 'C33', 'BAS past due, not lodged: Q1 (see row 19)')]
 # ---- N15: negative projected turnover
 case('N15-1', 'Athena A01: B26 = -80,000 (pasted number): 1 issue, not All clear; D25 names the negative, never "Under $75,000"',
      flagged('v13_b26_neg80', 1, RT + NEG) + [('v13_b26_neg80', B, 'B25', 0)])
@@ -52,12 +54,12 @@ case('N15-6', 'B26 = "-80,000" as text: counted once (text), not twice (text and
 # ---- Sign sweep: valid negatives stay valid (controls)
 case('SG-1', 'Income: 1,100 taxable 15 Jul + refund -220 taxable 15 Aug (same quarter, L blank): GST 100 and -220/11 = -20; Q1 G1 880, 1A 80; 0 issues',
      [('v13_inc_refund', I, 'J6', 'OK'), ('v13_inc_refund', I, 'G6', -20), ('v13_inc_refund', I, 'H6', -200),
-      ('v13_inc_refund', B, 'B8', 880), ('v13_inc_refund', B, 'B11', 80)] + clear('v13_inc_refund'))
+      ('v13_inc_refund', B, 'B8', 880), ('v13_inc_refund', B, 'B11', 80)] + q1_late('v13_inc_refund'))
 case('SG-2', 'Expenses: 1,100 + supplier credit note -110 (same quarter, S blank): credits 100 and -10; Q1 1B 90, G11 990; 0 issues',
      [('v13_exp_credit', E, 'M6', 'OK'), ('v13_exp_credit', E, 'J6', -10), ('v13_exp_credit', B, 'B12', 90),
-      ('v13_exp_credit', B, 'B16', 990)] + clear('v13_exp_credit'))
+      ('v13_exp_credit', B, 'B16', 990)] + q1_late('v13_exp_credit'))
 case('SG-3', 'Expenses Q5 = -10 on $110 (minus sign optional): credit SIGN(110) x 10 = 10; 0 issues',
-     [('v13_exp_q_minus', E, 'M5', 'OK'), ('v13_exp_q_minus', E, 'J5', 10), ('v13_exp_q_minus', B, 'B12', 10)] + clear('v13_exp_q_minus'))
+     [('v13_exp_q_minus', E, 'M5', 'OK'), ('v13_exp_q_minus', E, 'J5', 10), ('v13_exp_q_minus', B, 'B12', 10)] + q1_late('v13_exp_q_minus'))
 case('SG-4', 'Expenses G5 = -50% on $110: "Business use must be 0% to 100%", no credit, 1 issue',
      [('v13_exp_g_neg', E, 'M5', 'Business use must be 0% to 100%'), ('v13_exp_g_neg', E, 'J5', ''),
       ('v13_exp_g_neg', B, 'B12', 0), ('v13_exp_g_neg', B, 'B33', 1)])

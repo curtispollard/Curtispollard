@@ -33,9 +33,11 @@ case('E12-6','"Car" flagged, out of 1B',[(E,'Expenses','M5','Pick a category fro
 case('E12-7','"GST incl" flagged',[(E,'Expenses','M6','Pick GST status from the list')])
 case('E12-8','invoice "Y" / S "y" flagged',[(E,'Expenses','M8','Pick Yes or No in columns H, I and S'),(E,'Expenses','M9','Pick Yes or No in columns H, I and S')])
 case('E12-9','lowercase category accepted; "Materials*" flagged',[(E,'Expenses','M10','OK'),(E,'Expenses','J10',10),(E,'Expenses','M11','Pick a category from the list')])
-case('E12-10','Q1 totals and Checks',[(E,B,'B8',5500),(E,B,'B11',200),(E,B,'B12',6363),(E,B,'B31',9),(E,B,'B33',9),(E,B,'C33','Rows need attention: see the tabs')])
-case('E12-11','Registered = "Y" flagged',[('e39/calc/E12b.xlsx',B,'B33',1),('e39/calc/E12b.xlsx',B,'C33','Settings: Registered for GST? must be Yes or No')])
-case('E12-12','Registered = "yes" accepted',[('e39/calc/E12c.xlsx',B,'B33',0),('e39/calc/E12c.xlsx',B,'C33','All clear'),('e39/calc/E12c.xlsx','Income','G5',100)])
+case('E12-10','Q1 totals and Checks',[(E,B,'B8',5500),(E,B,'B11',200),(E,B,'B12',6363),(E,B,'B31',9),(E,B,'B33',10),(E,B,'C33','Rows need attention: see the tabs. Also BAS past due, not lodged: Q1')])   # v3.23: 9 rows + Q1 not lodged past due
+case('E12-11','Registered = "Y" flagged',[('e39/calc/E12b.xlsx',B,'B33',2),   # v3.23: Settings + Q1 not lodged past due
+     ('e39/calc/E12b.xlsx',B,'C33','Settings: Registered for GST? must be Yes or No')])
+case('E12-12','Registered = "yes" accepted',[('e39/calc/E12c.xlsx',B,'B33',1),('e39/calc/E12c.xlsx',B,'C33','BAS past due, not lodged: Q1 (see row 19)')   # v3.23: Q1 not lodged past due
+     ,('e39/calc/E12c.xlsx','Income','G5',100)])
 w=openpyxl.load_workbook(PROD)
 lst=[(ws.title,str(d.sqref),d.showErrorMessage,d.errorStyle) for ws in w for d in ws.data_validations.dataValidation if d.type=='list' and ws.title!='BAS Summary']
 # v3.18 adds a 10th list (Settings C23, BAS reporting method), also with a Stop alert

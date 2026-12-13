@@ -21,6 +21,11 @@
 # lodged" (": due date passed" once due; then 1 issue if Lodged on is blank, Cover "Q1 BAS paid, not lodged"). Changed
 # expectations, each marked 'v3.22' beside it: F3-only, L3, S-early-*18; D5 strips the v3.22 change first; R1/V-1/V-2/V-3
 # accept version 3.21 or later. Every bound, F3 (lodged and paid early), A1/A2 and validation case is unchanged.
+# v3.23 (Athena final QA of v3.22, obs 1 and 2): past its due date, a quarter with entries and no Lodged on date counts
+# 1 issue paid or not (Paid on blank or a real date). At 2 Dec 2026 Q1 is such a quarter in S-early-C/D/E18 and
+# S-pre2020-C/D/E18 (+1 issue, 'late' below); in F3-only and S-early-B18 the count is unchanged (1). C33 names the
+# cause: 'BAS past due, not lodged: Q1 (see row 19)', or the rows message + '. Also BAS past due, not lodged: Q1'.
+# D4 accepts C33; D5 strips the v3.23 change too. Changed expectations are marked 'v3.23'.
 import openpyxl, os, re, zipfile, datetime as dt
 import xml.etree.ElementTree as ET
 RUN = os.environ['GST_RUN'] + '/ath/'
@@ -55,10 +60,13 @@ LODGED_UNPAID = f'Q1 BAS lodged – payment due {Q1} · due date passed – pay 
 NEXT_Q2 = f'Q2 BAS · {Q2}'
 CLEAR, ATTN = 'All clear', 'Rows need attention: see the tabs'
 UP = 'Upcoming'
-def issues(f, n): return [(f, B, 'B29', n), (f, B, 'B33', n), (f, B, 'C33', CLEAR if n == 0 else ATTN)]
-def q1(f, status, keep, n, cover, sale=True):
+LATE_ONLY, LATE_ALSO = 'BAS past due, not lodged: Q1 (see row 19)', ATTN + '. Also BAS past due, not lodged: Q1'
+def issues(f, n, late=0):   # v3.23: late = 1 when Q1 is past due with entries and no Lodged on date
+    c33 = CLEAR if n + late == 0 else LATE_ONLY if n == 0 else LATE_ALSO if late else ATTN
+    return [(f, B, 'B29', n + late), (f, B, 'B33', n + late), (f, B, 'C33', c33)]
+def q1(f, status, keep, n, cover, sale=True, late=0):   # v3.23: late, see issues()
     out = [(f, B, 'B19', status), (f, B, 'C19', UP), (f, B, 'D19', UP), (f, B, 'E19', UP), (f, B, 'B22', keep),
-           (f, CV, 'F12', cover)] + issues(f, n)
+           (f, CV, 'F12', cover)] + issues(f, n, late)
     if sale: out += [(f, B, 'B8', 1100), (f, B, 'B11', 100), (f, B, 'B13', 100)]
     return out
 
@@ -68,7 +76,7 @@ for f, d in (('v21_paid_0630', '30 Jun 2026'), ('v21_paid_0625', '25 Jun 2026'))
          'Cover on to Q2 (v3.20: "Lodged, not paid", 100, 1 issue)', q1(f, 'Paid', 0, 0, NEXT_Q2))
 case('F3-only', 'Paid early on 30 Jun 2026, Lodged on blank: v3.22 "Paid, not lodged: due date passed", keep aside 0, '
      '1 issue; Cover "Q1 BAS paid, not lodged" overdue',
-     q1('v21_paid_0630_only', PNL_PASSED, 0, 1, PNL_OVERDUE))   # v3.22: was "Paid", 0 issues, Cover Q1 overdue
+     q1('v21_paid_0630_only', PNL_PASSED, 0, 0, PNL_OVERDUE, late=1))   # v3.22: was "Paid", 0 issues, Cover Q1 overdue; v3.23: C33 names Q1
 
 # ---- L: Lodged on keeps the FY2026-27 floor (Athena FY1, FY2, FY12)
 case('L1', 'Lodged on 30 Jun 2026: still flagged, not lodged, "Due date passed", keep aside 100, 1 issue, Cover overdue',
@@ -98,13 +106,14 @@ for q in 'BCDE':
     st = {'B19': 'Due date passed', 'C19': UP, 'D19': UP, 'E19': UP}
     st[f'{q}19'] = PNL_PASSED if q == 'B' else 'Paid, not lodged'   # v3.22: was "Paid" (Lodged on is blank)
     case(f'S-early-{q}18', f'25 Jun 2026 in {q}18, Lodged on blank: v3.22 {q}19 "Paid, not lodged", '
-         f'{1 if q == "B" else 0} issue(s), keep aside {0 if q == "B" else 100}',
-         [(f, B, k, x) for k, x in st.items()] + issues(f, 1 if q == 'B' else 0)   # v3.22: Q1 is past due -> 1 issue
+         f'1 issue (Q1 past due, not lodged), keep aside {0 if q == "B" else 100}',
+         [(f, B, k, x) for k, x in st.items()] + issues(f, 0, 1)   # v3.22: Q1 is past due -> 1 issue; v3.23: also when Q2-Q4 is the paid one
          + [(f, B, 'B22', 0 if q == 'B' else 100), (f, CV, 'F12', PNL_OVERDUE if q == 'B' else OVERDUE)])
     f = f'v21_pre2020_{q}18'
-    case(f'S-pre2020-{q}18', f'31 Dec 2019 in {q}18: 1 issue, no quarter paid, keep aside 100, Cover Q1 overdue',
+    late = 0 if q == 'B' else 1   # v3.23: a bad Q1 Paid on is counted once; a bad Q2-Q4 Paid on leaves Q1 late too
+    case(f'S-pre2020-{q}18', f'31 Dec 2019 in {q}18: {1 + late} issue(s), no quarter paid, keep aside 100, Cover Q1 overdue',
          [(f, B, 'B19', 'Due date passed'), (f, B, 'C19', UP), (f, B, 'D19', UP), (f, B, 'E19', UP), (f, B, 'B22', 100),
-          (f, CV, 'F12', OVERDUE)] + issues(f, 1))
+          (f, CV, 'F12', OVERDUE)] + issues(f, 1, late))
 fmt = {(k, q): openpyxl.load_workbook(f'{RUN}in/v21_{k}_{q}18.xlsx')[B][f'{q}18'].number_format
        for k in ('early', 'pre2020') for q in 'BCDE'}
 flag('S-fmt', 'Each date sits in the shipped dd/mm/yyyy cell', set(fmt.values()) == {'dd/mm/yyyy'}, fmt)
@@ -162,7 +171,8 @@ def formulas(w):
 fa, fb = formulas(prev), formulas(wb)
 changed = sorted(k for k in set(fa) | set(fb) if fa.get(k) != fb.get(k))
 flag('D4', f'Formulas ({len(fb)}): only BAS Summary B19:E19, B22, B29 and Cover F12 differ from v3.20',
-     changed == sorted([(B, 'B19'), (B, 'C19'), (B, 'D19'), (B, 'E19'), (B, 'B22'), (B, 'B29'), (CV, 'F12')]), changed)
+     changed in (sorted([(B, 'B19'), (B, 'C19'), (B, 'D19'), (B, 'E19'), (B, 'B22'), (B, 'B29'), (CV, 'F12')]),
+                 sorted([(B, 'B19'), (B, 'C19'), (B, 'D19'), (B, 'E19'), (B, 'B22'), (B, 'B29'), (B, 'C33'), (CV, 'F12')])), changed)  # v3.23: + C33
 OLD_NUM = 'SUMPRODUCT(--ISNUMBER($B$17:$E$18))-COUNTIF($B$17:$E$18,">="&FY_START)'
 NEW_NUM = ('SUMPRODUCT(--ISNUMBER($B$17:$E$17))-COUNTIF($B$17:$E$17,">="&FY_START)'
            '+SUMPRODUCT(--ISNUMBER($B$18:$E$18))-COUNTIF($B$18:$E$18,">="&DATE(2020,1,1))')
@@ -173,6 +183,8 @@ def undo322(k, x):   # v3.22: remove the paid-not-lodged change so D5 still chec
         x = x.replace(f'IF({Pq},IF(AND(ISNUMBER({q}17),{q}17>=FY_START),"Paid",IF(TODAY()>{q}7,"Paid, not lodged: due date '
                       f'passed",IF({q}7-TODAY()<=21,"Paid, not lodged: due soon","Paid, not lodged"))),', f'IF({Pq},"Paid",')
         x = x.replace(f'+IFERROR(--AND(GST_REG<>"No",{Pq},ISBLANK({q}17),OR({q}8<>0,{q}12<>0),TODAY()>{q}7),0)', '')
+        x = x.replace(f'+IFERROR(--AND(GST_REG<>"No",ISBLANK({q}17),OR(ISBLANK({q}18),{Pq}),OR({q}8<>0,{q}12<>0),'   # v3.23
+                      f'TODAY()>{q}7),0)', '')
     for n, q in enumerate('BCDE', 1):
         S = f"'BAS Summary'!{q}"
         x = x.replace(f'"Q{n} BAS"&IF(AND(ISNUMBER({S}18),{S}18>=DATE(2020,1,1))," paid, not lodged","")&" · "&TEXT(',

@@ -76,6 +76,7 @@ changed = sorted(k for k in set(fa) | set(fb) if fa.get(k) != fb.get(k))
 # v3.20 (Athena QA of v3.19, F1/F2 and obs 1, 3): BAS Summary B19:E19, B22, B29, D25 and Cover F12 changed again;
 # check_v320.py D2 pins the v3.20 changes against v3.19. Here: nothing else has changed since v3.18.
 V320 = {(B, c) for c in ('B19', 'C19', 'D19', 'E19', 'B22', 'B29', 'D25')}
+V320 |= {(B, 'C33')} if VER >= (3, 23) else set()   # v3.23: C33 names a past-due unlodged quarter (check_v323 pins it)
 flag('L1', f'Every formula ({len(fb)}) equals v3.18 except Cover F12 (and, from v3.20, the F1/F2 cells)',
      (CV, 'F12') in changed and set(changed) <= {(CV, 'F12')} | V320, changed[:10])
 NO_DATA = ("COUNTA(Income!$A$5:$F$504,Income!$K$5:$L$504,Expenses!$A$5:$I$504,Expenses!$N$5:$O$504,"

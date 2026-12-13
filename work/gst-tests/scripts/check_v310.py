@@ -35,7 +35,9 @@ case('S1-turnover', 'Turnover at 2 Dec 2026 = 7,850 (Jan 2027 sale left out)', [
 # v3.18 (v3.17 QA Q2): a negative G10/G11 counts only on full reporting (Settings C23, default Simpler BAS), so on the
 # shipped default S1 is back to 1 issue; on a tracker without the setting (C23 empty: v3.17) it is 2.
 G11_NEG = 0 if v('s1', 'Settings', 'C23') == 'Simpler BAS' else 1
-case('S1-checks', f'{1 + G11_NEG} issue(s) ($880 no invoice; Q2 G11 -44 negative counted only on full reporting), $80 held back', [('s1', B, 'B33', 1 + G11_NEG), ('s1', B, 'B37', G11_NEG), ('s1', B, 'B32', 1), ('s1', B, 'B34', 80), ('s1', B, 'B29', 0)])
+# v3.23 (Athena final QA v3.22 obs 1): S1 has Q1 entries and no Lodged on date, and 2 Dec 2026 is past the Q1 due date
+# (28 Oct 2026), so B29 counts 1 more (Q1 BAS past due, not lodged): B29 0 -> 1, B33 +1. Q2-Q4 are not yet due.
+case('S1-checks', f'{2 + G11_NEG} issue(s) ($880 no invoice; Q1 not lodged past due; Q2 G11 -44 negative counted only on full reporting), $80 held back', [('s1', B, 'B33', 2 + G11_NEG), ('s1', B, 'B37', G11_NEG), ('s1', B, 'B32', 1), ('s1', B, 'B34', 80), ('s1', B, 'B29', 1)])
 case('S1-whole', 'Whole dollars Q1', [('s1', B, 'B39', 3080), ('s1', B, 'B40', 200), ('s1', B, 'B41', 105)])
 case('S1-due', 'Due dates (Q2 Sunday roll to Mon 1 Mar 2027)', [('s1', B, 'B7', dt.date(2026, 10, 28)), ('s1', B, 'C7', dt.date(2027, 3, 1)),
      ('s1', B, 'D7', dt.date(2027, 4, 28)), ('s1', B, 'E7', dt.date(2027, 7, 28))])
@@ -47,6 +49,6 @@ case('D1-3', 'Settings C4 = #N/A: counted', [('d1_c4', B, 'B29', 1), ('d1_c4', B
 case('D1-4', 'Clean file: 0 and All clear', [('d1_clean', B, 'B29', 0), ('d1_clean', B, 'B33', 0), ('d1_clean', B, 'C33', 'All clear'),
      ('d1_clean', B, 'D25', 'Under $75,000 on the figures entered')])
 case('D1-5', 'S1 + C57 error: every BAS label equals S1', [('d1_s1_c57', B, f'{c}{r}', v('s1', B, f'{c}{r}')) for r in (8, 11, 12, 15, 16) for c in 'BCDE']
-     + [('d1_s1_c57', B, 'B29', 1), ('d1_s1_c57', B, 'D25', MSG)])
+     + [('d1_s1_c57', B, 'B29', 2), ('d1_s1_c57', B, 'D25', MSG)])   # v3.23: C57 error 1 + S1's Q1 not lodged past due 1
 case('D1-6', 'Three turnover errors counted as 3', [('d1_multi', B, 'B29', 3), ('d1_multi', B, 'D25', MSG)])
 print('RESULT', sum(ok for _, ok in res), '/', len(res))

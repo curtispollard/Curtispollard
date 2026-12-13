@@ -33,7 +33,7 @@ def row(f, r, q1, q2, q3, q4):
 f = 'v14_g2g3_q1'
 case('F1-1', 'Q1: taxable 1,100 + export 2,200 + GST-free 550: G2 2,200, G3 550, row 9 2,750, G1 3,850, 1A 100, whole-dollar G1 3,850',
      row(f, 44, 2200, 0, 0, 0) + row(f, 45, 550, 0, 0, 0) + row(f, 9, 2750, 0, 0, 0) + row(f, 8, 3850, 0, 0, 0)
-     + [(f, B, 'B11', 100), (f, B, 'B39', 3850), (f, B, 'B40', 100), (f, B, 'B33', 0)])
+     + [(f, B, 'B11', 100), (f, B, 'B39', 3850), (f, B, 'B40', 100), (f, B, 'B33', 1)])   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
 f = 'v14_g2g3_mixed'
 case('F1-2', 'Q2 export 3,300 less same-quarter refund 330 = 2,970 (earlier-quarter refund -110 with L = Yes left out); Q3 GST-free 440 (5,000 not reportable left out); Q4 export 880 + GST-free 660: G2 0/2,970/0/880, G3 0/0/440/660',
      row(f, 44, 0, 2970, 0, 880) + row(f, 45, 0, 0, 440, 660) + row(f, 9, 0, 2970, 440, 1540)
@@ -73,12 +73,12 @@ flag('F3-2', 'Rules & Sources row 24: the $1,000 rule with law, ATO source, URL 
      and all(list(rs[f'{c}24']._style) == list(rs[f'{c}23']._style) for c in 'ABCDEF')
      and re.match(r'Edition: Version 3\.(?:1[4-9]|[2-9]\d)\b', str(rs['A25'].value))  # v3.20: 3.14 or later (was a '3.1' prefix)
      and str(rs['A26'].value).startswith('About this workbook.') and rs['A30'].value == 'Version'
-     and '3.14' in [rs[f'A{r}'].value for r in range(31, 40)])  # range widened in v3.17: each version adds a history row
+     and '3.14' in [rs[f'A{r}'].value for r in range(31, 60)])  # v3.23: widened again (3.14 now at row 40)  # range widened in v3.17: each version adds a history row
 flag('F-NOTES', 'Notes: G2 is the free-on-board value (G44); G10/G11 use the claim quarter, column P (G15, G16); disclaimer moved to A47 and names G2 and G3',
      'free-on-board (FOB) value' in str(bs['G44'].value) and bs['A44'].value.startswith('G2 ')
      and bs['A45'].value.startswith('G3 ') and all('claimed in (Expenses column P)' in str(bs[c].value) for c in ('G15', 'G16'))
      and 'A47:G49' in {str(r) for r in bs.merged_cells.ranges} and '(with G2, G3, G10 and G11 for reference)' in bs['A47'].value)
 # From v3.15 the shown version is checked in check_v315.py; here: 3.14 is in the version history with its date.
 flag('VER', 'Version 3.14 in the Rules & Sources version history (7 December 2026)',
-     any(rs[f'A{r}'].value == '3.14' and rs[f'F{r}'].value == '7 December 2026' for r in range(31, 40)))
+     any(rs[f'A{r}'].value == '3.14' and rs[f'F{r}'].value == '7 December 2026' for r in range(31, 60)))  # v3.23: range widened
 print('RESULT', sum(ok for _, ok in res), '/', len(res))

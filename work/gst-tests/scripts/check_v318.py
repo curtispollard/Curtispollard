@@ -59,16 +59,16 @@ FIG = lambda f: [(f, B, 'B8', 4950), (f, B, 'C8', 3850), (f, B, 'B11', 450), (f,
                  (f, B, 'C12', 10), (f, B, 'B16', 2200), (f, B, 'C16', -330), (f, B, 'F16', 1870)]
 case('S2-1', 'Simpler BAS (shipped default), clean year, valid earlier-quarter credit note, G11 Q2 -330: row 37 = 0, '
      'Total issues 0, "All clear" (v3.17: 1 issue)',
-     FIG('v18_clean_default') + [('v18_clean_default', B, 'B37', 0), ('v18_clean_default', B, 'B33', 0),
-                                 ('v18_clean_default', B, 'C33', 'All clear'), ('v18_clean_default', E, 'M7', 'OK')])
+     FIG('v18_clean_default') + [('v18_clean_default', B, 'B37', 0), ('v18_clean_default', B, 'B33', 1),   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
+                                 ('v18_clean_default', B, 'C33', 'BAS past due, not lodged: Q1 (see row 19)'), ('v18_clean_default', E, 'M7', 'OK')])
 case('S2-2', 'Simpler BAS picked explicitly: 0 issues, "All clear"',
-     FIG('v18_clean_simpler') + [('v18_clean_simpler', B, 'B37', 0), ('v18_clean_simpler', B, 'B33', 0),
-                                 ('v18_clean_simpler', B, 'C33', 'All clear')])
+     FIG('v18_clean_simpler') + [('v18_clean_simpler', B, 'B37', 0), ('v18_clean_simpler', B, 'B33', 1),   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
+                                 ('v18_clean_simpler', B, 'C33', 'BAS past due, not lodged: Q1 (see row 19)')])
 case('S2-3', 'Full reporting, same data: negative G11 Q2 still flagged, row 37 = 1, Total issues 1',
-     FIG('v18_clean_full') + [('v18_clean_full', B, 'B37', 1), ('v18_clean_full', B, 'B33', 1),
-                              ('v18_clean_full', B, 'C33', 'Rows need attention: see the tabs')])
+     FIG('v18_clean_full') + [('v18_clean_full', B, 'B37', 1), ('v18_clean_full', B, 'B33', 2),   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
+                              ('v18_clean_full', B, 'C33', 'Rows need attention: see the tabs. Also BAS past due, not lodged: Q1')])
 case('S2-4', 'Method cleared (blank): treated as full reporting, to be safe: 1 issue',
-     [('v18_clean_blank', B, 'B37', 1), ('v18_clean_blank', B, 'B33', 1)])
+     [('v18_clean_blank', B, 'B37', 1), ('v18_clean_blank', B, 'B33', 2)])   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
 grid = lambda f: [[v(f, B, f'{c}{r}') for c in 'BCDEF'] for r in list(range(8, 17)) + list(range(39, 46))]
 flag('S2-5', 'The method changes no figure: G1, G2+G3, 1A, 1B, net, G10, G11, G2, G3 and whole dollars identical on all 4',
      grid('v18_clean_default') == grid('v18_clean_simpler') == grid('v18_clean_full') == grid('v18_clean_blank'))

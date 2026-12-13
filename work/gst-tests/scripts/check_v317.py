@@ -121,7 +121,7 @@ flag('M3', 'No part of the file mentions "Aussie Admin"', not old, old)
 f = 'v17_neg_g11'
 case('N1', 'Earlier-quarter supplier credit note -$440 alone in Q2: G11 2,200/-440, 1B Q1 200, 1A Q2 40; Checks row 37 = 1, Total issues 1 (v3.16: 0)',
      [(f, B, 'B16', 2200), (f, B, 'C16', -440), (f, B, 'B12', 200), (f, B, 'C11', 40), (f, B, 'C12', 0),
-      (f, B, 'B37', 1), (f, B, 'B33', 1), (f, E, 'M6', 'OK')])
+      (f, B, 'B37', 1), (f, B, 'B33', 2), (f, E, 'M6', 'OK')])   # v3.23: +1, Q1 has entries and no Lodged on date and 2 Dec 2026 is past its due date (Athena final QA v3.22 obs 1)
 f = 'v17_neg_g10'
 case('N2', 'Capital credit note -$1,100 alone in Q3: G10 3,300/-1,100, 1B Q2 300, 1A Q3 100; Checks row 37 = 1, Total issues 1 (v3.16: 0)',
      [(f, B, 'C15', 3300), (f, B, 'D15', -1100), (f, B, 'C12', 300), (f, B, 'D11', 100),
