@@ -19,6 +19,10 @@
 # paid (Paid on floor 1 Jan 2020; Lodged on keeps 1 Jul 2026). Changed expectations, each marked 'v3.21' beside it:
 # S-early-*18 now expects the real-date control result; D1/D3 accept the per-row rules; R1/R3/V-1/V-2/V-3 accept
 # version 3.20 or later. Everything else, incl. every F1/F2 text and TRUE case, is unchanged.
+# v3.22 (Athena re-QA of v3.21, obs 1): a real Paid on date with Lodged on blank reads "Paid, not lodged" (": due date
+# passed" once due; then 1 issue, Cover "Q1 BAS paid, not lodged"). Changed expectations, each marked 'v3.22' beside it:
+# S-early-*18 and S-date-*18 (a Paid on date alone, Lodged on blank); D3 accepts the v3.22 B29 term. Every text, TRUE
+# and Lodged on case is unchanged.
 import openpyxl, os, re, zipfile
 RUN = os.environ['GST_RUN'] + '/ath/'
 TRK = os.environ['GST_TRACKER']
@@ -67,17 +71,25 @@ def statuses(f, override=None):
     s = {'B19': 'Due date passed', 'C19': UP, 'D19': UP, 'E19': UP}
     s.update(override or {})
     return [(f, B, k, x) for k, x in s.items()]
+def pnl_expect(f, q):   # v3.22: Q1 sale, a real Paid on date in {q}18 only, at 2 Dec 2026
+    if q == 'B':   # Q1 is past its 28 Oct due date and has entries: 1 issue, Cover names it
+        return issues(f, 1) + statuses(f, {'B19': 'Paid, not lodged: due date passed'}) + [
+            (f, B, 'B22', 0), (f, CV, 'F12', 'Q1 BAS paid, not lodged · Wed 28 Oct 2026 · due date passed – lodge when ready')]
+    return issues(f, 0) + statuses(f, {f'{q}19': 'Paid, not lodged'}) + [(f, B, 'B22', 100), (f, CV, 'F12', OVERDUE)]
 for cell in ('B17', 'C17', 'D17', 'E17', 'B18', 'C18', 'D18', 'E18'):
     for kind, what in (('txt', 'text "yesterday"'), ('true', 'TRUE'), ('early', 'date 30 Jun 2026 (before FY2026-27)')):
         f = f'v20_{kind}_{cell}'
         if kind == 'early' and cell[1:] == '18':   # v3.21 (F3): an early real payment counts as paid, as the control
             q = cell[0]
-            case(f'S-{kind}-{cell}', f'{what} in {cell}: v3.21 early payment counts: {q}19 "Paid", 0 issues',
-                 issues(f, 0) + statuses(f, {f'{q}19': 'Paid'}) + [(f, B, 'B22', 0 if cell == 'B18' else 100), (f, CV, 'F12', OVERDUE)])
+            case(f'S-{kind}-{cell}', f'{what} in {cell}: v3.22 early payment counts, Lodged on blank: {q}19 "Paid, not lodged"',
+                 pnl_expect(f, q))   # v3.22: was "Paid", 0 issues, Cover Q1 overdue
             continue
         case(f'S-{kind}-{cell}', f'{what} in {cell}: 1 issue, no quarter lodged or paid, keep aside 100.00, Cover Q1 overdue',
              issues(f, 1) + statuses(f) + [(f, B, 'B22', 100), (f, CV, 'F12', OVERDUE)])
     f, q = f'v20_date_{cell}', cell[0]
+    if cell[1:] == '18':   # v3.22: a Paid on date alone (Lodged on blank) reads "Paid, not lodged", counted once past due
+        case(f'S-date-{cell}', f'Control: 20 Oct 2026 in {cell}, Lodged on blank: v3.22 {q}19 "Paid, not lodged"', pnl_expect(f, q))
+        continue
     st = 'Lodged, not paid' if cell[1:] == '17' else 'Paid'
     keep = 0 if cell == 'B18' else 100
     cover = LODGED_UNPAID if cell == 'B17' else OVERDUE
@@ -132,8 +144,11 @@ TERM = (f'SUMPRODUCT(--ISERROR({R}))+SUMPRODUCT(--NOT(ISBLANK({R})),--NOT(ISNUMB
 TERM_321 = TERM.replace('SUMPRODUCT(--ISNUMBER($B$17:$E$18))-COUNTIF($B$17:$E$18,">="&FY_START)',   # v3.21: per-row floor
                         'SUMPRODUCT(--ISNUMBER($B$17:$E$17))-COUNTIF($B$17:$E$17,">="&FY_START)'
                         '+SUMPRODUCT(--ISNUMBER($B$18:$E$18))-COUNTIF($B$18:$E$18,">="&DATE(2020,1,1))')
+TERM_322 = TERM_321 + ''.join(   # v3.22: + paid, Lodged on blank, entries, past due (one per quarter)
+    f'+IFERROR(--AND(GST_REG<>"No",AND(ISNUMBER({q}18),{q}18>=DATE(2020,1,1)),ISBLANK({q}17),OR({q}8<>0,{q}12<>0),TODAY()>{q}7),0)'
+    for q in 'BCDE')
 flag('D3', 'Checks B29 = v3.19 plus the non-date count (ISNUMBER, ISBLANK, ISERROR, SUMPRODUCT, --, COUNTIF only)',
-     fb[(B, 'B29')] in (fa[(B, 'B29')].replace(f'SUMPRODUCT(--ISERROR({R}))', T) for T in (TERM, TERM_321)), fb[(B, 'B29')][:200])
+     fb[(B, 'B29')] in (fa[(B, 'B29')].replace(f'SUMPRODUCT(--ISERROR({R}))', T) for T in (TERM, TERM_321, TERM_322)), fb[(B, 'B29')][:200])
 flag('D4', 'No "B17=\\"\\"" / "<>\\"\\"" blank tests left on Lodged on / Paid on in row 19, B22 or Cover F12',
      not any(re.search(r'[B-E]1[78](=""|<>"")', fb[k]) for k in changed), [k for k in changed if re.search(r'[B-E]1[78](=""|<>"")', fb[k])])
 
