@@ -71,9 +71,9 @@ def shown(pat, t):
     return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 15)
 flag('C6-1', 'Version 3.15 or later on the Cover (B7), Start Here (B3, B50), Rules & Sources edition line (A25) and test-log header',
      shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value)
-     and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value) and shown(r'FY2026-27 · Version (3\.\d+) · Rules (?:current to [17]|checked 1–7) December 2026', sh[f'B{sh.max_row}'].value)
+     and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value) and shown(r'FY2026-27 · Version (3\.\d+) · Rules (?:current to [17]|checked 1–1?7) December 2026', sh[f'B{sh.max_row}'].value)  # v3.24: rules checked 1–17 Dec (Rules & Sources F16/F17 re-checked 17 Dec 2026); test-log header row 64 (one more history row)
      and shown(r'Edition: Version (3\.\d+), .*', str(rs['A25'].value))
-     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated \d+ Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 64)))
+     and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated \d+ Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 70)))  # v3.24: header moved to row 64
 stale = [(s, c) for s, c, t in every_text(wb) if re.search(r'Version 3\.14\b|· v3\.14\b|v3\.14 test log', t)]
 flag('C6-2', 'No "Version 3.14" / "v3.14" left on show anywhere', not stale, stale)
 h15 = [r for r in range(31, 45) if rs[f'A{r}'].value == '3.15']

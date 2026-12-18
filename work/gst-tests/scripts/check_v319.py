@@ -35,7 +35,7 @@ def flag(tag, desc, ok, got=''):
     res.append((tag, bool(ok))); print('PASS' if ok else 'FAIL', tag, desc, '' if ok else got)
 B, CV = 'BAS Summary', 'Cover'
 BLANK = 'No entries yet – add your first sale or purchase to start'
-Q1, Q2 = 'Wed 28 Oct 2026', 'Mon 1 Mar 2027'
+Q1, Q2 = 'Wed 28 Oct 2026', 'Tue 2 Mar 2027'  # v3.24: Q2 due Tue 2 Mar 2027 (Sun 28 Feb, then Mon 1 Mar WA Labour Day; Tax & Compliance check 17 Dec 2026)
 PASSED = ' · due date passed – lodge when ready'
 wb = openpyxl.load_workbook(TRK)
 cached = openpyxl.load_workbook(TRK, data_only=True)
@@ -101,7 +101,7 @@ asat = [rs[f'F{r}'].value for r in range(5, 25)]
 latest = max(asat, key=lambda s: int(s.split()[0]))
 # v3.20 (Athena QA of v3.19, obs 4): the version moves on and "Rules current to 7 Dec" became "Rules checked 1–7 Dec",
 # so R1, R3, V-1 and V-2 accept 3.19 or later and either wording (check_v320.py asserts 3.20 exactly).
-RULES = r'Rules (?:current to 7|checked 1–7)'
+RULES = r'Rules (?:current to 7|checked 1–1?7)'   # v3.24: 1–17 Dec also accepted (F16/F17 re-checked 17 Dec 2026)
 FOOT = r'Version (3\.\d+) · ' + RULES + r' Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
 def shown(pat, t):
     m = re.fullmatch(pat, t or '')
@@ -109,14 +109,15 @@ def shown(pat, t):
 TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
 flag('R1', 'Print footer "Version 3.19 · Rules current to 7 Dec 2026 · ..." on all 7 tabs',
      all(shown(FOOT, wb[t].oddFooter.center.text) for t in TABS), [wb[t].oddFooter.center.text for t in TABS][:2])
-flag('R2', 'Footer date equals the latest As-at date on Rules & Sources rows 5-24 (7 December 2026); per-rule dates kept',
-     latest == '7 December 2026' and asat.count('1 December 2026') == 17, (latest, asat))
-ABOUT = re.compile(r'The rules in this edition (?:are current to 7|were checked 1–7) December 2026\.')
+flag('R2', 'Footer date equals the latest As-at date on Rules & Sources rows 5-24 (7 December 2026; v3.24: 17 December 2026); per-rule dates kept',
+     latest == ('17' if '1–17 Dec' in (wb['Settings'].oddFooter.center.text or '') else '7') + ' December 2026'   # v3.24: rows 16, 17 re-checked 17 Dec
+     and asat.count('1 December 2026') == 17 - sum(x == '17 December 2026' for x in asat), (latest, asat))
+ABOUT = re.compile(r'The rules in this edition (?:are current to 7|were checked 1–1?7) December 2026\.')
 flag('R3', 'Start Here B3, B43 and last line; Rules & Sources A2 and A25; "About this workbook" on 3 tabs: 7 December 2026',
-     re.search(RULES + ' December 2026', sh['B3'].value) and re.search(r'values(?: as at 7|, checked 1–7) Dec 2026\.', sh['B43'].value)
+     re.search(RULES + ' December 2026', sh['B3'].value) and re.search(r'values(?: as at 7|, checked 1–1?7) Dec 2026\.', sh['B43'].value)
      and shown(r'FY2026-27 · Version (3\.\d+) · ' + RULES + ' December 2026', sh[f'B{sh.max_row}'].value)
      and re.search(RULES + ' December 2026', rs['A2'].value)
-     and shown(r'Edition: Version (3\.\d+), rules (?:current to 7|checked 1–7) December 2026\..*', rs['A25'].value)
+     and shown(r'Edition: Version (3\.\d+), rules (?:current to 7|checked 1–1?7) December 2026\..*', rs['A25'].value)
      and all(ABOUT.search(x) for x in (sh['B60'].value, wb[B]['A47'].value, rs['A26'].value)))
 def texts(ws):
     return {c.coordinate: c.value for row in ws.iter_rows() for c in row if isinstance(c.value, str)}

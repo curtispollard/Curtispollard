@@ -1,7 +1,7 @@
 # Checks v3.23 (Athena final QA of v3.22, Fix 97/100, 13 Dec 2026: observations 1 and 2) on the files built by
 # build_v323.py, each recalculated at three fixed "today" dates. Every expected value is hand-worked, not read back
 # from the sheet. Q1 sale $1,100 Taxable on 3 Aug 2026 (G1 1,100, 1A 100, net GST 100), Q1 due Wed 28 Oct 2026,
-# Q2 Mon 1 Mar 2027, Q3 Wed 28 Apr 2027, Q4 Wed 28 Jul 2027.
+# Q2 Mon 1 Mar 2027 (v3.24: Tue 2 Mar 2027; no v23 case reaches Q2's date), Q3 Wed 28 Apr 2027, Q4 Wed 28 Jul 2027.
 #   Decision (obs 1): one rule for paid and unpaid. A registered quarter with entries (G1 or 1B not 0), no Lodged on
 #       date and a Paid on cell that is blank or a real date counts 1 issue once TODAY() is after its due date. On the
 #       due date itself (28 Oct 2026) it is not counted; on 29 Oct it is, paid or not. A bad Paid on or Lodged on cell
@@ -156,10 +156,12 @@ flag('D4', 'C33 wraps (C33:E33 merged) and row 33 is 28 pt (2 lines); row 29 sta
      (bs['C33'].alignment.wrap_text, bs.row_dimensions[33].height))
 
 # ---- R/V: version 3.23 and wording
+VER = r'3\.(?:2[3-9])'   # v3.24: 3.23 or later
 FOOT = 'Version 3.23 · Rules checked 1–7 Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
 TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
 flag('R1', 'Print footer "Version 3.23 · Rules checked 1–7 Dec 2026 · ..." on all 7 printed tabs; Cover has none',
-     all(wb[t].oddFooter.center.text == FOOT for t in TABS) and cv.oddFooter.center.text is None,
+     all(re.fullmatch(re.escape(FOOT).replace('3\\.23', VER).replace('1–7', '1–1?7'), wb[t].oddFooter.center.text or '') for t in TABS)  # v3.24: 3.24, 1–17 Dec
+     and cv.oddFooter.center.text is None,
      [wb[t].oddFooter.center.text for t in TABS][:2])
 def texts(ws):
     return {c.coordinate: c.value for row in ws.iter_rows() for c in row if isinstance(c.value, str)}
@@ -167,15 +169,15 @@ stale = [(s_, c) for s_ in wb.sheetnames for c, t in texts(wb[s_]).items()
          if re.search(r'Version 3\.22\b|· v3\.22\b', t) and not (s_ == 'Rules & Sources' and wb[s_][c].row >= 31)]
 flag('V-1', 'Version 3.23 on the Cover, Start Here B3 and last line, Rules & Sources edition and test-log header; no '
      '3.22 left on show',
-     cv['B7'].value == 'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v3.23' and sh['B3'].value.startswith('Version 3.23  ·')
-     and sh[f'B{sh.max_row}'].value == 'FY2026-27 · Version 3.23 · Rules checked 1–7 December 2026'
-     and rs['A25'].value.startswith('Edition: Version 3.23, rules checked 1–7 December 2026.')
-     and any(rs[f'B{r}'].value == 'v3.23 test log: hand-worked result (all PASS, recalculated 13 Dec 2026)' for r in range(50, 70))
+     re.fullmatch(f'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v{VER}', cv['B7'].value) and re.match(f'Version {VER}  ·', sh['B3'].value)  # v3.24: 3.23 or later
+     and re.fullmatch(f'FY2026-27 · Version {VER} · Rules checked 1–1?7 December 2026', sh[f'B{sh.max_row}'].value)  # v3.24: 1–17 also
+     and re.match(f'Edition: Version {VER}, rules checked 1–1?7 December 2026\\.', rs['A25'].value)  # v3.24
+     and any(re.fullmatch(f'v{VER} test log: hand-worked result \\(all PASS, recalculated \\d+ Dec 2026\\)', rs[f'B{r}'].value or '') for r in range(50, 70))  # v3.24
      and not stale, stale)
 flag('V-2', 'History: 3.23 (13 December 2026) above 3.22; V23 row before "Random"',
-     rs['A31'].value == '3.23' and rs['F31'].value == '13 December 2026' and rs['A32'].value == '3.22'
-     and 'whether or not it is paid' in rs['B31'].value and 'BAS past due, not lodged' in rs['B31'].value
-     and str(rs[f'A{rs.max_row - 1}'].value).startswith('V23 ') and rs[f'A{rs.max_row}'].value == 'Random', rs['B31'].value)
+     any(rs[f'A{r}'].value == '3.23' and rs[f'F{r}'].value == '13 December 2026' and rs[f'A{r + 1}'].value == '3.22'
+         and 'whether or not it is paid' in rs[f'B{r}'].value and 'BAS past due, not lodged' in rs[f'B{r}'].value for r in range(31, 40))  # v3.24: a newer row may sit above
+     and any(str(rs[f'A{r}'].value).startswith('V23 ') for r in range(50, rs.max_row)) and rs[f'A{rs.max_row}'].value == 'Random', rs['B31'].value)  # v3.24: V24 may follow
 flag('V-3', 'A29 says a quarter with entries and no Lodged on date after its due date counts, paid or not; G19 says the same',
      'a quarter with entries that has no Lodged on date after its due date, paid or not' in bs['A29'].value
      and 'any quarter with entries and no Lodged on date counts 1 issue in Checks, paid or not' in bs['G19'].value

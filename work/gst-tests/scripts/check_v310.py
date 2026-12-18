@@ -39,7 +39,7 @@ G11_NEG = 0 if v('s1', 'Settings', 'C23') == 'Simpler BAS' else 1
 # (28 Oct 2026), so B29 counts 1 more (Q1 BAS past due, not lodged): B29 0 -> 1, B33 +1. Q2-Q4 are not yet due.
 case('S1-checks', f'{2 + G11_NEG} issue(s) ($880 no invoice; Q1 not lodged past due; Q2 G11 -44 negative counted only on full reporting), $80 held back', [('s1', B, 'B33', 2 + G11_NEG), ('s1', B, 'B37', G11_NEG), ('s1', B, 'B32', 1), ('s1', B, 'B34', 80), ('s1', B, 'B29', 1)])
 case('S1-whole', 'Whole dollars Q1', [('s1', B, 'B39', 3080), ('s1', B, 'B40', 200), ('s1', B, 'B41', 105)])
-case('S1-due', 'Due dates (Q2 Sunday roll to Mon 1 Mar 2027)', [('s1', B, 'B7', dt.date(2026, 10, 28)), ('s1', B, 'C7', dt.date(2027, 3, 1)),
+case('S1-due', 'Due dates (Q2 Sunday, then WA Labour Day: Tue 2 Mar 2027)', [('s1', B, 'B7', dt.date(2026, 10, 28)), ('s1', B, 'C7', dt.date(2027, 3, 2)),  # v3.24: Q2 due Tue 2 Mar 2027 (Sun 28 Feb, then Mon 1 Mar WA Labour Day; Tax & Compliance check 17 Dec 2026)
      ('s1', B, 'D7', dt.date(2027, 4, 28)), ('s1', B, 'E7', dt.date(2027, 7, 28))])
 # ---- D1 (Athena QA v3.9 defect 1)
 MSG = 'Retype the sales figures: an error value is in Settings rows 46–57 or the projected turnover'

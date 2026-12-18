@@ -168,7 +168,8 @@ flag('K5', 'Excel still recalculates on open (fullCalcOnLoad); creator is "Fair 
 def shown(pat, t):
     m = re.fullmatch(pat, t or '')
     return m is not None and tuple(int(x) for x in m.group(1).split('.')) >= (3, 18)
-FOOT = (r'Version (3\.\d+) · Rules (?:current to [17]|checked 1–7) Dec 2026 · Self-use tool, general information only · '
+# v3.24: rules checked 1–17 Dec (F16/F17 re-checked 17 Dec 2026) also accepted
+FOOT = (r'Version (3\.\d+) · Rules (?:current to [17]|checked 1–1?7) Dec 2026 · Self-use tool, general information only · '
         r'Not a registered tax or BAS agent')
 flag('F', 'Print footer "Version 3.18 (or later) · ..." on all 7 tabs',
      all(shown(FOOT, wb[t].oddFooter.center.text) for t in ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary',
@@ -179,7 +180,7 @@ stale = [(s_, c) for s_ in wb.sheetnames for c, t in texts(wb[s_]).items() if re
          and not (s_ == 'Rules & Sources' and str(wb[s_][f'A{wb[s_][c].row}'].value).startswith('V17 '))]  # V17 log row is history
 flag('V-1', 'Version 3.18 or later on the Cover, Start Here (B3 and last line), Rules & Sources edition and test-log header; no 3.17 left',
      shown(r'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v(3\.\d+)', cv['B7'].value) and shown(r'Version (3\.\d+)  ·.*', sh['B3'].value)
-     and shown(r'FY2026-27 · Version (3\.\d+) · Rules (?:current to [17]|checked 1–7) December 2026', sh[f'B{sh.max_row}'].value)
+     and shown(r'FY2026-27 · Version (3\.\d+) · Rules (?:current to [17]|checked 1–1?7) December 2026', sh[f'B{sh.max_row}'].value)
      and shown(r'Edition: Version (3\.\d+), .*', str(rs['A25'].value))
      and any(shown(r'v(3\.\d+) test log: hand-worked result \(all PASS, recalculated \d+ Dec 2026\)', rs[f'B{r}'].value) for r in range(50, 68))
      and not stale, stale)

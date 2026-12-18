@@ -50,7 +50,7 @@ def flag(tag, desc, ok, got=''):
     res.append((tag, bool(ok))); print('PASS' if ok else 'FAIL', tag, desc, '' if ok else got)
 B, CV = 'BAS Summary', 'Cover'
 PNL, SOON, PASSED = 'Paid, not lodged', 'Paid, not lodged: due soon', 'Paid, not lodged: due date passed'
-DUE = {1: 'Wed 28 Oct 2026', 2: 'Mon 1 Mar 2027', 3: 'Wed 28 Apr 2027', 4: 'Wed 28 Jul 2027'}
+DUE = {1: 'Wed 28 Oct 2026', 2: 'Tue 2 Mar 2027', 3: 'Wed 28 Apr 2027', 4: 'Wed 28 Jul 2027'}  # v3.24: Q2 due Tue 2 Mar 2027 (Sun 28 Feb, then Mon 1 Mar WA Labour Day; Tax & Compliance check 17 Dec 2026)
 def cv_pnl(n, passed): return f'Q{n} BAS paid, not lodged · {DUE[n]}' + (' · due date passed – lodge when ready' if passed else '')
 def cv_open(n, passed): return f'Q{n} BAS · {DUE[n]}' + (' · due date passed – lodge when ready' if passed else '')
 def cv_lnp(n, passed): return f'Q{n} BAS lodged – payment due {DUE[n]}' + (' · due date passed – pay when ready' if passed else '')
@@ -110,8 +110,8 @@ case('F3', 'Lodged 20 Oct 2026, paid early 30 Jun 2026: "Paid", keep aside 0, 0 
 
 # ---- Q: each quarter
 f = 'v22_q2_pnl'
-case('Q2-before', 'Q1 lodged and paid; Q2 sale $2,200 paid 25 Nov 2026, not lodged, at 2 Dec 2026 (89 days before 1 Mar '
-     '2027): C19 "Paid, not lodged", 0 issues, keep aside 0, Cover "Q2 BAS paid, not lodged · Mon 1 Mar 2027"', D2,
+case('Q2-before', 'Q1 lodged and paid; Q2 sale $2,200 paid 25 Nov 2026, not lodged, at 2 Dec 2026 (90 days before 2 Mar '
+     '2027): C19 "Paid, not lodged", 0 issues, keep aside 0, Cover "Q2 BAS paid, not lodged · Tue 2 Mar 2027"', D2,   # v3.24: Q2 date
      [(f, B, 'B19', 'Paid'), (f, B, 'C19', PNL), (f, B, 'C13', 200), (f, B, 'B22', 0), (f, CV, 'F12', cv_pnl(2, False))]
      + issues(f, 0))
 case('Q2-after', 'Same at 1 Sep 2027: C19 "due date passed", 1 issue; Q3/Q4 have no entries', '2027-09-01',
@@ -189,7 +189,7 @@ VER = r'3\.(?:2[2-9])'   # v3.23: 3.22 or later
 FOOT = 'Version 3.22 · Rules checked 1–7 Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
 TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
 flag('R1', 'Print footer "Version 3.22 · Rules checked 1–7 Dec 2026 · ..." on all 7 printed tabs; Cover has none',
-     all(re.fullmatch(re.escape(FOOT).replace('3\\.22', VER), wb[t].oddFooter.center.text or '') for t in TABS)  # v3.23
+     all(re.fullmatch(re.escape(FOOT).replace('3\\.22', VER).replace('1–7', '1–1?7'), wb[t].oddFooter.center.text or '') for t in TABS)  # v3.23
      and cv.oddFooter.center.text is None,
      [wb[t].oddFooter.center.text for t in TABS][:2])
 def texts(ws):
@@ -199,9 +199,9 @@ stale = [(s_, c) for s_ in wb.sheetnames for c, t in texts(wb[s_]).items()
 flag('V-1', 'Version 3.22 on the Cover, Start Here B3 and last line, Rules & Sources edition and test-log header; no '
      '3.21 left on show',
      re.fullmatch(f'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v{VER}', cv['B7'].value) and re.match(f'Version {VER}  ·', sh['B3'].value)  # v3.23
-     and re.fullmatch(f'FY2026-27 · Version {VER} · Rules checked 1–7 December 2026', sh[f'B{sh.max_row}'].value)  # v3.23
-     and re.match(f'Edition: Version {VER}, rules checked 1–7 December 2026\\.', rs['A25'].value)  # v3.23
-     and any(re.fullmatch(f'v{VER} test log: hand-worked result \\(all PASS, recalculated 13 Dec 2026\\)', rs[f'B{r}'].value or '') for r in range(50, 70))  # v3.23
+     and re.fullmatch(f'FY2026-27 · Version {VER} · Rules checked 1–1?7 December 2026', sh[f'B{sh.max_row}'].value)  # v3.23; v3.24: 1–17
+     and re.match(f'Edition: Version {VER}, rules checked 1–1?7 December 2026\\.', rs['A25'].value)  # v3.23; v3.24: 1–17
+     and any(re.fullmatch(f'v{VER} test log: hand-worked result \\(all PASS, recalculated \\d+ Dec 2026\\)', rs[f'B{r}'].value or '') for r in range(50, 70))  # v3.23; v3.24: any day
      and not stale, stale)
 log = [str(rs[f'A{r}'].value) for r in range(50, rs.max_row + 1)]
 flag('V-2', 'History: 3.22 (13 December 2026) above 3.21; V22 row before "Random"',

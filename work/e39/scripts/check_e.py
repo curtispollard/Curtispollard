@@ -44,14 +44,17 @@ lst=[(ws.title,str(d.sqref),d.showErrorMessage,d.errorStyle) for ws in w for d i
 NL=10 if any(c.value=='BAS reporting method' for row in w['Settings'].iter_rows() for c in row) else 9
 flag('E12-13',f'Stop alert on all {NL} list ranges',len(lst)==NL and all(x[2] and x[3]=='stop' for x in lst))
 # ---------- E13 (faketime), new calm wording
-Q1='Wed 28 Oct 2026'; Q2='Mon 1 Mar 2027'; Q3='Wed 28 Apr 2027'; P=' · due date passed – lodge when ready'
+Q1='Wed 28 Oct 2026'; Q2='Tue 2 Mar 2027'; Q3='Wed 28 Apr 2027'; P=' · due date passed – lodge when ready'
 # v3.19 (Athena QA of v3.18, polish 2): L0 is a blank file (no entries, nothing lodged), so the Cover now reads the
 # neutral blank text instead of 'Q1 BAS · '+Q1+P; only this expected string changed. Q1 overdue with data is check_v319 N3-N5
 # and Ra-5 below.
 BLANK='No entries yet – add your first sale or purchase to start'
 exp={('2026-12-02','L0'):BLANK, ('2026-12-02','L1'):'Q2 BAS · '+Q2, ('2026-12-02','L12'):'Q3 BAS · '+Q3,
-     ('2027-03-01','L1'):'Q2 BAS · '+Q2, ('2027-03-02','L1'):'Q2 BAS · '+Q2+P, ('2027-03-02','L12'):'Q3 BAS · '+Q3,
-     ('2026-12-02','Lunreg'):'Not GST-registered', ('2027-03-02','Lall'):'All FY2026-27 BAS lodged'}
+     ('2027-03-02','L1'):'Q2 BAS · '+Q2, ('2027-03-03','L1'):'Q2 BAS · '+Q2+P, ('2027-03-03','L12'):'Q3 BAS · '+Q3,
+     ('2026-12-02','Lunreg'):'Not GST-registered', ('2027-03-03','Lall'):'All FY2026-27 BAS lodged'}
+# v3.24 (Tax & Compliance 17 Dec, fix 6): Q2 is due Tue 2 Mar 2027, so the Cover is retested at 2 Dec 2026, 2 Mar 2027
+# (Q2 shown on its due day, was 1 Mar) and 3 Mar 2027 (Q2 due date passed, was 2 Mar); L12 and Lall moved to 3 Mar with
+# it. Only the dates and Q2's text changed; 1 Mar 2027 is covered by check_v324.
 for n,((d,f),e) in enumerate(exp.items(),1): case(f'E13-{n}',f'{d} {f}',[(f'e39/calc_{d}/{f}.xlsx','Cover','F12',e)])
 # ---------- E14
 A='e39/calc/E14all.xlsx'

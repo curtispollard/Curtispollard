@@ -52,7 +52,7 @@ def case(tag, desc, checks):
 def flag(tag, desc, ok, got=''):
     res.append((tag, bool(ok))); print('PASS' if ok else 'FAIL', tag, desc, '' if ok else got)
 B, CV = 'BAS Summary', 'Cover'
-Q1, Q2 = 'Wed 28 Oct 2026', 'Mon 1 Mar 2027'
+Q1, Q2 = 'Wed 28 Oct 2026', 'Tue 2 Mar 2027'  # v3.24: Q2 due Tue 2 Mar 2027 (Sun 28 Feb, then Mon 1 Mar WA Labour Day; Tax & Compliance check 17 Dec 2026)
 OVERDUE = f'Q1 BAS · {Q1} · due date passed – lodge when ready'
 PNL_OVERDUE = f'Q1 BAS paid, not lodged · {Q1} · due date passed – lodge when ready'   # v3.22
 PNL_PASSED = 'Paid, not lodged: due date passed'   # v3.22
@@ -205,7 +205,7 @@ VER = r'3\.(?:2[1-9])'   # v3.22: 3.21 or later
 FOOT = 'Version 3.21 · Rules checked 1–7 Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
 TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
 flag('R1', 'Print footer "Version 3.21 · Rules checked 1–7 Dec 2026 · ..." on all 7 printed tabs; Cover has none',
-     all(re.fullmatch(re.escape(FOOT).replace('3\\.21', VER), wb[t].oddFooter.center.text or '') for t in TABS)  # v3.22
+     all(re.fullmatch(re.escape(FOOT).replace('3\\.21', VER).replace('1–7', '1–1?7'), wb[t].oddFooter.center.text or '') for t in TABS)  # v3.22
      and cv.oddFooter.center.text is None,
      [wb[t].oddFooter.center.text for t in TABS][:2])
 def texts(ws):
@@ -215,15 +215,15 @@ stale = [(s_, c) for s_ in wb.sheetnames for c, t in texts(wb[s_]).items()
 flag('V-1', 'Version 3.21 on the Cover, Start Here B3 and last line, Rules & Sources edition and test-log header; no '
      '3.20 or 2028 left on show',
      re.fullmatch(f'FY2026-27 · 1 Jul 2026 to 30 Jun 2027 · v{VER}', cv['B7'].value) and re.match(f'Version {VER}  ·', sh['B3'].value)  # v3.22
-     and re.fullmatch(f'FY2026-27 · Version {VER} · Rules checked 1–7 December 2026', sh[f'B{sh.max_row}'].value)  # v3.22
-     and re.match(f'Edition: Version {VER}, rules checked 1–7 December 2026\\.', rs['A25'].value)  # v3.22
+     and re.fullmatch(f'FY2026-27 · Version {VER} · Rules checked 1–1?7 December 2026', sh[f'B{sh.max_row}'].value)  # v3.22; v3.24: 1–17
+     and re.match(f'Edition: Version {VER}, rules checked 1–1?7 December 2026\\.', rs['A25'].value)  # v3.22; v3.24: 1–17
      and any(re.fullmatch(f'v{VER} test log: hand-worked result \\(all PASS, recalculated \\d+ Dec 2026\\)', rs[f'B{r}'].value or '') for r in range(50, 70))  # v3.22
      and not stale, stale)
 log = {rs[f'A{r}'].value: rs[f'B{r}'].value for r in range(50, rs.max_row + 1)}
 flag('V-2', 'History: 3.21 (12 December 2026) above 3.20; V21 row before "Random"; V20 row no longer says a pre-July '
      'date flags in Paid on',
      any(rs[f'A{r}'].value == '3.21' and rs[f'F{r}'].value == '12 December 2026' and rs[f'A{r + 1}'].value == '3.20'
-         and 'early payment' in rs[f'B{r}'].value for r in range(31, 34))   # v3.22: a newer row may sit above
+         and 'early payment' in rs[f'B{r}'].value for r in range(31, 40))   # v3.22: a newer row may sit above (v3.24: row 34)
      and any(str(k).startswith('V21 ') for k in log) and rs[f'A{rs.max_row}'].value == 'Random'   # v3.22
      and 'a date before 1 Jul 2026 in each Lodged on cell' in log.get('V20 1–36', '')
      and 'a date before 1 Jul 2026 in each of B17:E18' not in log.get('V20 1–36', ''), rs['B31'].value)

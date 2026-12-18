@@ -174,17 +174,17 @@ VER = r'3\.(?:2\d)'   # v3.21: 3.20 or later
 FOOT = 'Version 3.20 · Rules checked 1–7 Dec 2026 · Self-use tool, general information only · Not a registered tax or BAS agent'
 TABS = ('Start Here', 'Settings', 'Income', 'Expenses', 'BAS Summary', 'Example', 'Rules & Sources')
 flag('R1', 'Print footer "Version 3.20 · Rules checked 1–7 Dec 2026 · ..." on all 7 printed tabs; Cover has none',
-     all(re.fullmatch(re.escape(FOOT).replace('3\\.20', VER), wb[t].oddFooter.center.text or '') for t in TABS) and cv.oddFooter.center.text is None,  # v3.21: 3.20 or later
+     all(re.fullmatch(re.escape(FOOT).replace('3\\.20', VER).replace('1–7', '1–1?7'), wb[t].oddFooter.center.text or '') for t in TABS) and cv.oddFooter.center.text is None,  # v3.21: 3.20 or later
      [wb[t].oddFooter.center.text for t in TABS][:2])
 flag('R2', '"1–7 Dec" is the real range of the As-at dates on Rules & Sources rows 5-24 (min 1, max 7 December)',
-     (min(asat), max(asat)) == (1, 7), asat)
-ABOUT = 'The rules in this edition were checked 1–7 December 2026.'
+     (min(asat), max(asat)) == (1, 17 if '1–17 Dec' in (wb['Settings'].oddFooter.center.text or '') else 7), asat)   # v3.24: 1–17 Dec once rows 16, 17 were re-checked 17 Dec
+ABOUT = re.compile(r'The rules in this edition were checked 1–1?7 December 2026\.')   # v3.24: 1–17 also accepted
 flag('R3', 'Start Here B3, B43, last line; Rules & Sources A2, A25; "About this workbook" on 3 tabs: checked 1–7 Dec',
-     'Rules checked 1–7 December 2026' in sh['B3'].value and 'checked 1–7 Dec 2026.' in sh['B43'].value
-     and re.fullmatch(f'FY2026-27 · Version {VER} · Rules checked 1–7 December 2026', sh[f'B{sh.max_row}'].value)  # v3.21
-     and 'Rules checked 1–7 December 2026' in rs['A2'].value
-     and re.match(f'Edition: Version {VER}, rules checked 1–7 December 2026\\.', rs['A25'].value)  # v3.21
-     and all(ABOUT in x for x in (sh['B60'].value, bs['A47'].value, rs['A26'].value)))
+     re.search('Rules checked 1–1?7 December 2026', sh['B3'].value) and re.search(r'checked 1–1?7 Dec 2026\.', sh['B43'].value)   # v3.24
+     and re.fullmatch(f'FY2026-27 · Version {VER} · Rules checked 1–1?7 December 2026', sh[f'B{sh.max_row}'].value)  # v3.21; v3.24: 1–17
+     and re.search('Rules checked 1–1?7 December 2026', rs['A2'].value)   # v3.24
+     and re.match(f'Edition: Version {VER}, rules checked 1–1?7 December 2026\\.', rs['A25'].value)  # v3.21; v3.24: 1–17
+     and all(ABOUT.search(x) for x in (sh['B60'].value, bs['A47'].value, rs['A26'].value)))   # v3.24
 def texts(ws):
     return {c.coordinate: c.value for row in ws.iter_rows() for c in row if isinstance(c.value, str)}
 old = [(ws.title, k) for ws in wb for k, t in texts(ws).items()

@@ -2,7 +2,7 @@
 # a registered tax or BAS agent opens each source, ticks each rule, and signs). Reads the Rules & Sources tab from the
 # shipped tracker (read-only) and writes:
 #   work/store-assets/for-curtis/Fair Go tracker v<VER> - tax agent review pack.pdf
-#   python3 work/gst-v34/scripts/make_review_pack.py 3.23
+#   python3 work/gst-v34/scripts/make_review_pack.py 3.24
 # Worked example figures: case 1 = the Example tab (check.py case 47), case 2 = the example data in the Payhip previews
 # (make_example_previews.py, recalculated by LibreOffice), case 3 = the v3.16 late-invoice tests (check_v316 G1-G5).
 import hashlib, io, os, sys, openpyxl
@@ -15,17 +15,24 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (Flowable, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
 
-VER = sys.argv[1] if len(sys.argv) > 1 else '3.23'
+VER = sys.argv[1] if len(sys.argv) > 1 else '3.24'
 BUILT = {'3.16': '8 December 2026', '3.17': '9 December 2026', '3.18': '9 December 2026', '3.19': '9 December 2026',
-         '3.20': '11 December 2026', '3.21': '12 December 2026', '3.22': '13 December 2026', '3.23': '13 December 2026'}[VER]   # the version's build date (Rules & Sources history)
+         '3.20': '11 December 2026', '3.21': '12 December 2026', '3.22': '13 December 2026', '3.23': '13 December 2026',
+         '3.24': '18 December 2026'}[VER]   # the version's build date (Rules & Sources history)
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.normpath(os.path.join(HERE, '..', '..', 'store-assets', 'for-curtis')) + os.sep
 SRC = DIR + f'Sole-Trader GST & BAS Tracker FY2026-27 v{VER}.xlsx'
 OUT = DIR + f'Fair Go tracker v{VER} - tax agent review pack.pdf'
 MD5 = hashlib.md5(open(SRC, 'rb').read()).hexdigest()
-PREPARED = {'3.20': '11 December 2026', '3.21': '12 December 2026', '3.22': '13 December 2026', '3.23': '13 December 2026'}.get(VER, '9 December 2026')
+PREPARED = {'3.20': '11 December 2026', '3.21': '12 December 2026', '3.22': '13 December 2026', '3.23': '13 December 2026',
+            '3.24': '18 December 2026'}.get(VER, '9 December 2026')
 REPLY_BY = 'Fri 15 January 2027'   # >= 10 business days, clear of the Christmas shutdown, before the Wed 20 Jan 2027 listing
 REPLY_NOTE = 'Fri 18 December 2026'   # send after this date -> move REPLY_BY later
+V24 = tuple(int(x) for x in VER.split('.')) >= (3, 24)   # v3.24: Q2 due Tue 2 Mar 2027 (WA Labour Day); rules checked 1–17 Dec
+Q2_DUE = 'Tue 2 Mar 2027' if V24 else 'Mon 1 Mar 2027'
+Q2_WHY = '28 Feb is a Sunday and Mon 1 Mar is WA Labour Day, a whole-state public holiday' if V24 else '28 Feb is a Sunday'
+RULES_RANGE = '1–17 December 2026 (Rules &amp; Sources rows are dated 1, 2, 7 and 17 December 2026)' if V24 else \
+    '1–7 December 2026 (Rules &amp; Sources rows are dated 1, 2 and 7 December 2026)'
 
 pdfmetrics.registerFont(TTFont('DV', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
 pdfmetrics.registerFont(TTFont('DVB', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))
@@ -94,7 +101,7 @@ def make_story():
   # ---- 1. One-page summary -------------------------------------------------------------------------------------------
   story += [P(f'Fair Go tracker v{VER}: tax agent review pack', H1),
             P(DRAFT, DRAFT_BOX),
-            P(f'Sole-Trader GST &amp; BAS Tracker FY2026-27, version {VER} ({BUILT}), rules checked 1–7 December 2026 (Rules &amp; Sources rows are dated 1, 2 and 7 December 2026). '
+            P(f'Sole-Trader GST &amp; BAS Tracker FY2026-27, version {VER} ({BUILT}), rules checked {RULES_RANGE}. '
               f'Please review and tick the five questions on the last page by <b>{REPLY_BY}</b>. (Note for Curtis before sending: if this pack goes out after {REPLY_NOTE}, move this date later so the agent still has at least 10 business days outside the Christmas shutdown.) This pack replaces the v3.9 '
               f'"Tax office pages to check" sheet: the source list is now the tracker\'s own Rules &amp; Sources tab ({pg("rules_start", 2)}), '
               'with a tick box per rule.', B),
@@ -157,7 +164,7 @@ def make_story():
         ['1B', '721.30 → 721', 'Turf 110; fuel 1/11 of 98.45 × 80% = 7.16; phone 1/11 of 65 × 70% = 4.14; ride-on mower 500; insurance premium 95 '
          '(stamp duty 94.05 on a GST-free line); software 5. No credit: bank fee (input-taxed), mulch from an unregistered '
          'seller, and $110 fuel with no tax invoice (credit 8 held back).'],
-        ['Net', '−26.30', 'Refund due. Lodge by Mon 1 Mar 2027 (no online extension for Q2). G10 would show the mower, 5,500.']]
+        ['Net', '−26.30', f'Refund due. Lodge by {Q2_DUE} (no online extension for Q2). G10 would show the mower, 5,500.']]
   c2 = [['Label', 'Q1 figure', 'How it is made up'],
         ['G1', '7,850.00 → 7,850', 'Taxable 2,200 + 1,320 + 1,650 + 880 = 6,050, plus a 1,800 brand guide for a New Zealand client '
          'entered as "GST-free" (exported service, so G3 1,800; G2 0).'],
@@ -217,7 +224,11 @@ def make_story():
            ['v3.23 suite', 'One rule for an overdue BAS: after its due date, a quarter with entries and no Lodged on date '
             'counts 1 issue whether or not it is paid (on the due date itself, 0); a bad date cell is still counted once; the '
             'Checks total names the cause ("BAS past due, not lodged: Q1 (see row 19)"); tested on, the day after and long after '
-            'the due date', '57 / 57']]
+            'the due date', '57 / 57'],
+           ['v3.24 suite', 'Q2 due date Tue 2 Mar 2027 (Sun 28 Feb, then Mon 1 Mar WA Labour Day): status, Checks and the '
+            'Cover tested on 2 Dec 2026, 8 and 9 Feb 2027 (edge of the 21-day window), 1 Mar, 2 Mar (due, not passed) and '
+            '3 Mar 2027 (passed), for open, paid-not-lodged, lodged-not-paid and done; the 8 wording and source fixes; no '
+            'formula changed; rules checked 1–17 December 2026', '42 / 42']]
   # each version's pack lists the suites that existed for it (v3.19: suite added; totals summed, not typed)
   tests = tests[:1] + [t for t in tests[1:] if not t[0].startswith('v3.') or
                        tuple(int(x) for x in t[0].split()[0][1:].split('.')) <= tuple(int(x) for x in VER.split('.'))]
@@ -257,7 +268,7 @@ def make_story():
        'and is a reminder enough?'),
       ('G2 / G3 notes', 'G2 = exported goods at their free-on-board value. Overseas freight or insurance charged to the customer is '
        'entered as a separate "GST-free" line and goes to G3. Exported services (s38-190) go to G3. Both are inside G1. Correct?'),
-      ('Due dates', 'Quarterly FY2026-27: Wed 28 Oct 2026, Mon 1 Mar 2027 (28 Feb is a Sunday), Wed 28 Apr 2027, Wed 28 Jul 2027. '
+      ('Due dates', f'Quarterly FY2026-27: Wed 28 Oct 2026, {Q2_DUE} ({Q2_WHY}), Wed 28 Apr 2027, Wed 28 Jul 2027. '
        'Self-lodging online: Wed 11 Nov 2026, Wed 12 May 2027, Wed 11 Aug 2027; no extra time for Q2. The status uses the standard '
        'date. Correct?')]
   qdata = [['#', 'Question', 'Agree', 'Disagree', 'Comment / correct treatment']]
